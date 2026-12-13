@@ -1,5 +1,7 @@
 # When does a temporal GNN benefit from other people’s sharing histories?
 
+**Data update, 12 December 2026.** The [recovery audit](recovery.md) increases original tweet ID coverage to 99.94%. The expanded graph contains 18,358 stories reaching five users. The [new overlap results](recovered_overlap.csv) change the sign of the PolitiFact comparison stratified by returning users. The figures below describe the earlier two-scrape baseline and are retained for comparison.
+
 **Proposed first study.** Given the first five distinct accounts observed sharing a story, does passing messages through *earlier stories and their audiences* improve prediction of the new story’s FakeNewsNet verdict after accounting for how much history was observable?
 
 [Review of 49 works](literature.md) · [Path examples and interventions](temporal_questions.md) · [Overlap results](overlap_audit.csv) · [Archive counts](feasibility.txt)

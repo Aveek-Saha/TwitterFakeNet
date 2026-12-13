@@ -36,7 +36,7 @@ def catalogue(folder):
     return sources, {tid: s for tid, s in index.items() if s and s not in conflicts}
 
 
-def tweets(z, path, folder):
+def archive_files(z, path, folder):
     # Read the two streams in archive order, without extracting a directory tree.
     with subprocess.Popen([z, 'l', str(path)], stdout=subprocess.PIPE, text=True) as listing, \
          subprocess.Popen([z, 'x', '-so', str(path), folder], stdout=subprocess.PIPE) as data:
@@ -47,12 +47,16 @@ def tweets(z, path, folder):
             raw = data.stdout.read(size)
             if len(raw) != size:
                 raise ValueError('Archive stream ended prematurely')
-            if not size or '/tweets/' not in line:
-                continue
-            tid = int(Path(line[53:].strip()).stem)
-            yield tid, raw
+            if size:
+                yield Path(line[53:].strip()), raw
         if data.stdout.read(1) or data.wait() or listing.wait():
             raise RuntimeError('Archive listing or extraction did not match')
+
+
+def tweets(z, path, folder):
+    for name, raw in archive_files(z, path, folder):
+        if name.parent.name == 'tweets':
+            yield int(name.stem), raw
 
 
 def observations(args):

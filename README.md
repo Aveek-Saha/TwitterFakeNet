@@ -1,6 +1,6 @@
 # Twitter Fake News Network
 
-**Current research** · [12 temporal graph questions and a pilot analysis](research/README.md) · [Literature review](research/literature.md)
+**Current research** · [12 temporal graph questions and a pilot analysis](research/README.md) · [Literature review](research/literature.md) · [Dataset recovery](research/recovery.md)
 
 The original project and its reproduction instructions follow below.
 
