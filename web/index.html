@@ -19,29 +19,20 @@
  </div>
 </header>
 <main class="wrap" id="overview">
- <section id="hero">
-  <div class="ascii-scene" aria-hidden="true"></div>
-  <div class="copy">
-   <h1>Dataset<br>explorer.</h1>
-   <p>News sharing on Twitter across the FakeNewsNet archive, 2007–2022.</p>
-   <div class="actions"><a class="button" href="#explore">Explore ↓</a><button id="about" class="button secondary">Methodology</button></div>
-  </div>
-  <button id="motion" class="square" type="button" data-animation-toggle hidden aria-label="Pause animation">
-   <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-    <path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play" d="M5 2l12 8-12 8z"/>
-   </svg>
-  </button>
- </section>
- <div class="row source" id="explore">
-  <h2>The archive</h2>
+ <div class="heading">
+  <h1>News sharing on Twitter</h1>
+  <div class="row source" id="explore">
+   <span>FakeNewsNet · 2007–2022</span>
+   <button id="about">Methodology</button>
   <div class="segment" role="group" aria-label="Dataset" id="sources"><button data-value="all" aria-pressed="true">All sources</button><button data-value="gossipcop">GossipCop</button><button data-value="politifact">PolitiFact</button></div>
+ </div>
  </div>
  <noscript>Enable JavaScript to use this interactive explorer.</noscript>
  <div id="stats" aria-live="polite" class="section"></div>
  <div class="grid">
   <section class="section" id="network" tabindex="-1">
    <div class="row"><h2>Sharing network</h2><button class="square" id="expand" aria-label="Expand network" title="Expand network"><span data-icon="expand"></span></button></div>
-   <p>Each node groups stories by website and verdict. Select one to see its audience.</p>
+   <p>Each node groups stories by website and verdict. Lines connect groups with shared audiences.</p>
    <div id="plot">
     <div id="map" role="img" aria-label="Shared audiences by website and story label"></div>
     <div class="zoom"><button aria-label="Zoom in" id="plus">+</button><button aria-label="Zoom out" id="minus">−</button><button aria-label="Reset view" id="reset"><span data-icon="reset"></span></button></div>
@@ -51,7 +42,7 @@
    <div class="inspect"><select id="picker" aria-label="Inspect story group"></select><span id="node" aria-live="polite"></span></div>
   </section>
   <section class="section" id="labels">
-   <h2>Story labels</h2><p>Share of stories by dataset verdict.</p>
+   <h2>Story labels</h2><p>Each story has one dataset verdict.</p>
    <div class="ringbox"><div role="img" id="ring"></div><div><strong id="grand"></strong><span>Stories</span></div></div>
    <div id="split"></div>
   </section>
@@ -66,7 +57,7 @@
  <div class="grid lower">
   <section class="section" id="audience">
    <div class="row"><h2>Audience expansion</h2><div class="segment small" role="group" aria-label="Hours after fifth share" id="hours"><button data-value="1">1h</button><button data-value="6">6h</button><button data-value="24" aria-pressed="true">24h</button></div></div>
-   <p>What happened after the fifth distinct account shared a story?</p>
+   <p id="cohort"></p>
    <div id="expansion"></div>
    <p class="note">An outside account has prior activity but no recorded story in common with the first five. A newcomer has no earlier history in this archive. ¹ All returning arrivals are linked. Newcomers may also join.</p>
   </section>

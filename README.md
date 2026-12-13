@@ -10,7 +10,7 @@ This branch contains the data pipeline and interactive exploratory visualization
 
 Compare GossipCop and PolitiFact, inspect shared audiences, switch between annual and monthly event counts, and see how far stories reach after 1, 6 or 24 hours. The network groups stories by URL host and dataset label. Each edge represents accounts that shared stories in both groups. Node positions come from D3 force layout. The visualization is descriptive and cannot establish influence.
 
-The site uses Apache ECharts, D3, Three.js and Geist. The opening artwork adapts [Aveek Saha’s portfolio](https://home.aveek.io/). Run the explorer locally with Node 24 or newer.
+The site uses Apache ECharts, D3 and Geist. Run the explorer locally with Node 24 or newer.
 
 ```sh
 npm ci

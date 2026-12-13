@@ -137,6 +137,7 @@ function bar(n,total,color,display){
 }
 function audience(){
   const rows=['real','fake'].map(label=>current.reach.find(([hours,v])=>hours===+state.hours&&label===v));
+  $('cohort').textContent='Outcomes for '+fmt(rows[0][2]+rows[1][2])+' eligible stories in the '+state.hours+ (state.hours==='1'?' hour':' hours')+' after the fifth distinct account shared them.';
   $('expansion').innerHTML='<div class="outcome"><span>Outcome</span>'+rows.map(r=>`<span class="dot ${r[1]}">${r[1]==='real'?'Real':'Fake'} · ${fmt(r[2])}</span>`).join('')+'</div>'+
     ['Outside reached','Linked only¹','Only newcomers','No new arrivals'].map((label,i)=>
     `<div class="outcome"><span>${label}</span>${rows.map(r=>bar(r[6-i],r[2],colors[r[1]],pct(r[6-i],r[2]))).join('')}</div>`).join('');
@@ -189,10 +190,3 @@ for(const chart of [map,ring,series]){
   }).observe(chart.getDom());
 }
 document.fonts.ready.then(()=>{network();timeline();});
-function hero(){
-  const script=document.createElement('script');
-  script.src='./hero.js';
-  document.head.appendChild(script);
-}
-if('requestIdleCallback' in window)requestIdleCallback(hero,{timeout:600});
-else setTimeout(hero,100);

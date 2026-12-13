@@ -35,7 +35,7 @@ jobs:
       - name: Check public artifacts
         run: |
           node --check dist/summary.js
-          diff <(printf '%s\n' app.js geist-mono.woff2 geist.woff2 hero.js index.html licenses.txt style.css summary.js) <(ls -A dist | LC_ALL=C sort)
+          diff <(printf '%s\n' app.js geist-mono.woff2 geist.woff2 index.html licenses.txt style.css summary.js) <(ls -A dist | LC_ALL=C sort)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -66,46 +66,39 @@ img {
 html{scroll-padding-top:62px}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{color:var(--foreground);font-family:var(--sans);font-weight:650;line-height:1.12;letter-spacing:-.045em}
-h1{font-size:clamp(82px,10vw,118px);letter-spacing:-.065em;line-height:.95}
+h1{font-size:clamp(48px,6.3vw,76px);letter-spacing:-.058em;line-height:1.02}
 h2{font-size:clamp(28px,3.3vw,38px)}
 h3{font-size:22px}
 p{font:17px/1.6 var(--sans);text-wrap:pretty}
 h2+p,.row+p{margin-top:12px}
-button,select,.button{cursor:pointer;font:500 13px/1.4 var(--mono);background:none;color:var(--foreground);border:0;border-radius:4px;min-height:42px;padding:0}
+button,select{cursor:pointer;font:500 13px/1.4 var(--mono);background:none;color:var(--foreground);border:0;border-radius:4px;min-height:42px;padding:0}
 button:hover,a:hover{color:white}
 :focus-visible{outline:2px solid var(--focus-accent);outline-offset:3px}
 .shell{max-width:var(--shell-width);margin:auto;border-inline:1px solid var(--border)}
 header{position:sticky;top:0;background:var(--header);border-bottom:1px solid var(--border);z-index:5;backdrop-filter:blur(14px)}
-.nav,.brand,nav,.row,.key,.segment,footer,.actions,.button,.inspect{display:flex;align-items:center}
+.nav,.brand,nav,.row,.key,.segment,footer,.inspect{display:flex;align-items:center}
 .nav{height:62px;margin:auto;padding:0 24px;gap:32px}
 .brand{font-size:13px;font-weight:600;gap:10px}
-.nav a,.button{text-decoration:none}
+.nav a{text-decoration:none}
 nav{margin-left:auto;gap:clamp(16px,2vw,30px);font-size:13px}
 nav a,.git{display:flex;align-items:center;height:44px;color:var(--text)}
 nav a[aria-current]{color:white;text-decoration:underline;text-underline-offset:7px}
-#hero{position:relative;overflow:hidden}
-.copy{position:relative;padding:62px var(--pad) 66px;pointer-events:none}
-.copy p{margin:24px 0;max-width:375px;font-size:18px;line-height:1.65;text-wrap:balance}
-.actions{gap:10px;pointer-events:auto;width:fit-content}
-.button,.square{justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--foreground);font-weight:550;background:var(--foreground);color:var(--background)}
-.button:hover{color:black;background:white}
-.secondary,.square,select{background:var(--surface);border:1px solid var(--strong-border);color:var(--foreground)}
-.secondary:hover,.square:hover,select:hover{color:white;background:var(--hover)}
-.square{width:44px;display:inline-grid;place-items:center;font-size:20px;line-height:1;padding:0}
-.ascii-scene{position:absolute;inset:0 -4% 0 42%;pointer-events:none;opacity:.65}
-.ascii-output{position:absolute;display:block;width:100%;height:100%}
-#motion{position:absolute;right:24px;bottom:24px}
-[hidden],#motion[aria-pressed=true] .pause,#motion[aria-pressed=false] .play{display:none}
-.row,footer,.inspect{justify-content:space-between;gap:12px}
-.source{padding:36px var(--pad);border-top:1px solid var(--border)}
+.heading{padding:42px var(--pad) 31px}
+.source{margin-top:26px;justify-content:flex-start;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--text)}
+#sources{margin-left:auto}
+#about{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#78787f}
+.square{width:44px;min-height:44px;display:inline-grid;place-items:center;font-size:20px;line-height:1;padding:0}
+.square,select{background:var(--surface);border:1px solid var(--strong-border);color:var(--foreground)}
+.square:hover,select:hover{color:white;background:var(--hover)}
+.row:not(.source),footer,.inspect{justify-content:space-between;gap:12px}
 .segment{gap:0;border:1px solid var(--strong-border);border-radius:4px;width:fit-content}
 .segment button{color:var(--text);padding:0 15px;border-radius:0;font-size:13px;white-space:nowrap}
 .segment button+button{border-left:1px solid var(--strong-border)}
 .segment button:hover{background:var(--hover)}
 .segment button[aria-pressed=true]{background:var(--foreground);color:var(--canvas)}
-.section{min-width:0;border-top:1px solid var(--border);padding:54px var(--pad)}
+.section{min-width:0;border-top:1px solid var(--border);padding:38px var(--pad)}
 #stats{padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
-.stat{display:flex;flex-direction:column;padding:27px 10px;align-items:center;gap:4px}
+.stat{display:flex;flex-direction:column;padding:21px 10px;align-items:center;gap:4px}
 .stat+.stat{border-left:1px solid var(--border)}
 .stat small,.key,small,footer,.inspect{font-size:12px;color:var(--weak-text)}
 .stat strong,.ringbox strong{font:590 clamp(26px,3vw,36px)/1.2 var(--sans);letter-spacing:-.045em;color:var(--foreground);font-variant-numeric:tabular-nums}
@@ -115,7 +108,7 @@ nav a[aria-current]{color:white;text-decoration:underline;text-underline-offset:
 #labels,#repeat{padding-right:32px}
 #labels h2,#repeat h2{font-size:clamp(26px,3vw,34px)}
 #network{display:flex;flex-direction:column;outline:none}
-#plot{flex:1;position:relative;min-height:344px;margin:15px 0}
+#plot{flex:1;position:relative;min-height:328px;margin:15px 0}
 #map{position:absolute;inset:0 42px 0 0;touch-action:pan-y}
 .zoom{position:absolute;right:0;bottom:10px;display:grid}
 .zoom button{width:42px;font-size:22px;color:var(--text);border:1px solid var(--strong-border)}
@@ -179,19 +172,14 @@ dialog h3{margin-top:24px}
   #labels{display:grid;grid-template-columns:42% 1fr;column-gap:22px;align-items:center}
   #labels h2,#labels p{grid-column:1/-1}
   .ringbox{margin:24px 0 0}.ringbox strong{font-size:23px}
-  .ascii-scene{opacity:.45;left:43%}
   #activity .row{flex-wrap:wrap}.segment button{padding:0 12px}
-  .row.source{flex-wrap:wrap}.stat small{font-size:11px}
+  .row.source{gap:15px}.stat small{font-size:11px}
 }
 @media(max-width:620px){
   .nav{gap:12px;padding-inline:14px}.brand{font-size:12px;gap:6px}
   nav{font-size:12px;gap:12px}nav a:first-child,.git{display:none}
   .nav .end{display:none}
-  .copy{padding:203px 24px 36px}.copy p{font-size:17px;margin:18px 0 22px}
-  h1{font-size:clamp(64px,17.8vw,92px)}
-  .ascii-scene{inset:0 0 auto;height:223px;opacity:.5}
-  #motion{top:12px;right:14px;bottom:auto}
-  .source{padding:26px var(--pad);gap:18px}
+ .heading{padding:28px var(--pad) 20px}.source{margin-top:14px;font-size:12px}#sources{margin:0;width:100%}#sources button{flex:1}#about{margin-left:auto;font-size:12px}
   .segment button{padding-inline:10px;font-size:12px}
   #stats{grid-template-columns:1fr 1fr}.stat{padding:18px 0}.stat strong{font-size:25px}
   .stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--border)}
@@ -204,7 +192,6 @@ dialog h3{margin-top:24px}
 @media(max-width:415px){
   #labels{display:block}.ringbox{margin-bottom:24px}nav{gap:9px;font-size:11px}.brand{font-size:11px}
   .source .segment{width:100%}.source button{flex:1;padding:0 5px}
-  .button{font-size:12px;padding:0 13px}
 }
 @media(max-width:365px){nav a:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

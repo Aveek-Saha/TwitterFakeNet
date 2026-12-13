@@ -9,7 +9,6 @@
     "@fontsource-variable/geist-mono": "5.3.1",
     "d3-force": "3.0.1",
     "echarts": "6.1.0",
-    "esbuild": "0.28.2",
-    "three": "0.185.1"
+    "esbuild": "0.28.2"
   }
 }
