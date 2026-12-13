@@ -4,7 +4,7 @@
 
 ## Reproduce the build
 
-Use Python 3.11 or later. The default paths expect two **private sibling directories** alongside the checkout. The four official FakeNewsNet CSVs go in `../FakeNewsNet/dataset`. The indexed 2021 and 2022 scrapes and screened supplemental tables go in `../FakeNewsNet-recovery`. See [recovery steps](recovery.md#reproducibility-and-local-files) if starting from the archives.
+The full pipeline was tested on Python 3.14. For CPU-only Linux installations, install `torch==2.15.0` from `https://download.pytorch.org/whl/cpu` before installing the pinned requirements. The default paths expect two **private sibling directories** alongside the checkout. The four official FakeNewsNet CSVs go in `../FakeNewsNet/dataset`. The indexed 2021 and 2022 scrapes and screened supplemental tables go in `../FakeNewsNet-recovery`. See [recovery steps](recovery.md#reproducibility-and-local-files) if starting from the archives.
 
 ```sh
 python3 -m venv .venv
@@ -38,7 +38,9 @@ Suppose Alice shared A, Alice later shared B, and Ben followed by sharing B. Ben
 
 The audience screen freezes all histories just before C first appears. It uses both sources and rejects ties across the fifth and sixth accounts, insufficient history and inadequate end-of-archive follow-up. Only rows with `eligible = 1` have defined expansion outcomes. The resulting 16,840 stories are the denominator at all three horizons. See [definitions and design](study.md).
 
-## Quality checks before modeling
+## Quality checks and prediction pilot
+
+The [first pilot](pilot.md) removes exact and near duplicates, repeats the analysis with a lexical screen, and tests sensitivity to high-volume accounts.
 
 Candidate families join normalized URLs and exact case-folded titles of at least 40 characters. There are 20,247 families and 104 contain more than one verdict. These flags preserve the article-level exploratory counts. Review conflicting families, near-duplicate claims and the relevance of headline-based tweet matches before creating evaluation splits. Keep each family in one chronological partition and exclude candidate-family history. Original post coverage and retweet coverage differ. Counts describe observed events only.
 

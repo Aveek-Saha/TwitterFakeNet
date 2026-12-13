@@ -1,1 +1,6 @@
 duckdb==1.5.2
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+torch==2.15.0

@@ -13,8 +13,8 @@
 <div class="shell">
 <header>
  <div class="wrap nav">
-  <a class="brand" href="#overview"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M8 11 30 7 19 28Z M19 28 34 31" stroke="currentColor" stroke-width="3" fill="none"/><g fill="currentColor"><circle cx="8" cy="11" r="6"/><circle cx="19" cy="28" r="8"/><circle cx="34" cy="31" r="4"/></g><circle cx="30" cy="7" r="5.5" fill="currentColor"/></svg>TwitterFakeNet</a>
-  <nav><a href="#overview" aria-current="location">Overview</a><a href="#network">Network</a><a href="#activity">Activity</a><a href="#audience">Audience</a></nav>
+  <a class="brand" aria-label="TwitterFakeNet" href="#overview"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M8 11 30 7 19 28Z M19 28 34 31" stroke="currentColor" stroke-width="3" fill="none"/><g fill="currentColor"><circle cx="8" cy="11" r="6"/><circle cx="19" cy="28" r="8"/><circle cx="34" cy="31" r="4"/></g><circle cx="30" cy="7" r="5.5" fill="currentColor"/></svg><span>TwitterFakeNet</span></a>
+  <nav><a href="#overview" aria-current="location">Overview</a><a href="#network">Network</a><a href="#activity">Activity</a><a href="#audience">Audience</a><a href="#pilot">Pilot</a></nav>
   <div class="end"><a class="git" href="https://github.com/Aveek-Saha/TwitterFakeNet/tree/research/gnn-sharing" aria-label="GitHub repository"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.4-1.4-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.3 1.2a11.8 11.8 0 0 1 6 0C17.6 4.8 18.6 5 18.6 5c.7 1.6.3 2.8.1 3.1.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
  </div>
 </header>
@@ -67,6 +67,24 @@
    <p class="note" id="once"></p>
   </section>
  </div>
+ <section id="pilot" class="section">
+  <h2>What can the first five sharers predict?</h2>
+  <p>GossipCop pilot · January–June 2018. Each model predicts a story’s dataset label or whether an outside account will share it within 24 hours. These tests use their own samples, independent of the source filter above.</p>
+  <div class="row">
+   <div class="segment" id="target" role="group" aria-label="Prediction target">
+    <button data-value="label" aria-pressed="true">Story label</button><button data-value="expansion" aria-pressed="false">Audience expansion</button>
+   </div>
+   <select id="sample" aria-label="Pilot sample">
+    <option value="unique">Deduplicated stories</option>
+    <option value="lexical">Headline overlap required</option>
+    <option value="removed">Top 10 accounts removed</option>
+   </select>
+  </div>
+  <p id="sampleNote" class="note" aria-live="polite"></p>
+  <div class="scroll"><table id="scores" aria-label="Model performance on later stories"></table></div>
+  <p id="difference"></p>
+  <p class="note">Lower log loss indicates better probability estimates. Higher average precision indicates better ranking. Each sample has a different mix of stories. <a href="https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/pilot.md">Methods and limitations ↗</a></p>
+ </section>
  <footer><span>TwitterFakeNet · <a href="https://github.com/KaiDMML/FakeNewsNet">FakeNewsNet</a> · <a href="./licenses.txt">Licenses</a></span><span id="caption"></span><button id="download">Export summary ↓</button></footer>
 </main>
 </div>

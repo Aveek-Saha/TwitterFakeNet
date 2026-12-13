@@ -189,9 +189,29 @@ dialog h3{margin-top:24px}
   .outcome:first-child{font-size:11px}.outcome .dot{display:block}.outcome .dot:before{display:none}
   footer{padding:24px}.key{font-size:11px}
 }
+@media(max-width:500px){.brand span{display:none}}
 @media(max-width:415px){
   #labels{display:block}.ringbox{margin-bottom:24px}nav{gap:9px;font-size:11px}.brand{font-size:11px}
   .source .segment{width:100%}.source button{flex:1;padding:0 5px}
 }
 @media(max-width:365px){nav a:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+#pilot .row{flex-wrap:wrap;margin:24px 0 12px}
+#pilot select{width:250px}
+#pilot .scroll{margin-block:22px}
+#scores th{font-weight:500;color:var(--foreground)}
+#scores td:nth-child(2){width:60%}
+#scores b{min-width:52px}
+#difference{margin-bottom:12px}
+@media(max-width:740px){
+  #scores td:nth-child(2){width:auto}
+  #scores td,#scores th{font-size:11px;padding:8px 3px}
+  #scores .track{display:none}
+  #scores .bar{justify-content:end;font-size:11px}
+  #scores b{min-width:0}
+  #scores th:first-child{white-space:normal}
+}
+@media(max-width:500px){.brand span{display:none}}
+@media(max-width:415px){
+  #target button{padding:0 7px;font-size:11px}
+}

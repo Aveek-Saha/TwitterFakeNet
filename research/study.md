@@ -2,7 +2,7 @@
 
 **Central question.** Given the first five accounts observed sharing a story, what does their history of sharing *with other people* tell us about the article’s verdict and the audience it will reach next?
 
-Use the [recovered graph](recovery.md) as the working dataset. Leave the remaining tweet IDs unresolved. The project has two prediction targets and one shared investigation of temporal GNNs. Start with independently trained models for each target. This lets us discover whether the same representation helps both. The counts below are exploratory. No GNN has been trained yet.
+Use the [recovered graph](recovery.md) as the working dataset. Leave the remaining tweet IDs unresolved. The project has two prediction targets and one shared investigation of temporal GNNs. Start with independently trained models for each target. This lets us discover whether the same representation helps both. The counts below are exploratory. The [first trained models](pilot.md) cover the fifth-share verdict and 24-hour expansion tasks.
 
 ## 1. Misinformation prediction
 

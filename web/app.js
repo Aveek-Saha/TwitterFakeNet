@@ -1,3 +1,4 @@
+import pilot from './pilot.js';
 import {init, use} from 'echarts/core';
 import {BarChart, GraphChart, PieChart} from 'echarts/charts';
 import {GridComponent, TooltipComponent} from 'echarts/components';
@@ -176,7 +177,7 @@ $('download').onclick=()=>{
 };
 function highlight(){
   const end=window.scrollY+innerHeight>=document.documentElement.scrollHeight-3;
-  const id=end||$('audience').getBoundingClientRect().top<160?'audience':$('activity').getBoundingClientRect().top<160?'activity':$('network').getBoundingClientRect().top<160?'network':'overview';
+  const id=end||$('pilot').getBoundingClientRect().top<160?'pilot':$('audience').getBoundingClientRect().top<160?'audience':$('activity').getBoundingClientRect().top<160?'activity':$('network').getBoundingClientRect().top<160?'network':'overview';
   document.querySelectorAll('nav a').forEach(el=>el.hash==='#'+id?el.setAttribute('aria-current','location'):el.removeAttribute('aria-current'));
 }
 window.addEventListener('scroll',highlight,{passive:true});
@@ -190,3 +191,37 @@ for(const chart of [map,ring,series]){
   }).observe(chart.getDom());
 }
 document.fonts.ready.then(()=>{network();timeline();});
+
+const models={
+  prior:'Training prevalence',presence:'Top 10 presence',headline_host:'Headline + host',
+  timing:'Timing',personal:'Personal histories',graph:'Graph statistics',
+  tabular:'Neural baseline',one_hop:'One hop',static:'Static graph',
+  ordered:'Ordered paths',temporal:'Temporal graph'
+};
+const samples={
+  unique:'Repeated URLs and closely matching headlines excluded.',
+  lexical:'Only posts matching at least four words and 60% of the headline’s content words.',
+  removed:'Histories and outcomes rebuilt without the ten busiest accounts before November 2017.'
+};
+function compareModels(){
+  const sample=$('sample').value;
+  const target=$('target').querySelector('[aria-pressed=true]').dataset.value;
+  const {n,positive,metrics,difference:[delta,lo,hi]}=pilot[sample][target];
+  $('sampleNote').textContent=fmt(positive)+' of '+fmt(n)+' test stories '+
+    (target==='label'?'had a fake label. ':'reached an outside account. ')+samples[sample];
+  const scale=Math.max(...Object.values(metrics).map(m=>m[0]));
+  $('scores').innerHTML='<thead><tr><th>Model</th><th>Log loss ↓</th><th><abbr title="Average precision">AP</abbr> ↑</th></tr></thead><tbody>'+
+    Object.entries(models).map(([key,name])=>{
+      const [loss,ap]=metrics[key];
+      return `<tr><th scope="row">${name}</th><td><div class="bar"><div class="track"><span style="--w:${100*loss/scale}%;--c:${key==='temporal'?colors.fake:colors.real}"></span></div><b>${loss.toFixed(4)}</b></div></td><td>${ap.toFixed(4)}</td></tr>`;
+    }).join('')+'</tbody>';
+  const interpretation=hi<0?'The temporal model had lower loss.':lo>0?'The static model had lower loss.':'The interval includes zero, so the comparison is inconclusive.';
+  $('difference').textContent='Temporal minus static log loss was '+delta.toFixed(5)+
+    ' (95% weekly bootstrap interval '+lo.toFixed(5)+' to '+hi.toFixed(5)+'). '+interpretation;
+}
+$('sample').onchange=compareModels;
+for(const button of $('target').children)button.onclick=()=>{
+  for(const item of $('target').children)item.setAttribute('aria-pressed',item===button);
+  compareModels();
+};
+compareModels();

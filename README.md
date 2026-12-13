@@ -4,7 +4,7 @@
 
 Given the first five accounts observed sharing a story, what does their earlier sharing network tell us about its FakeNewsNet verdict and who will share it next?
 
-This branch contains the data pipeline and interactive exploratory visualizations. Model training has not started. The original implementation remains on [master](https://github.com/Aveek-Saha/TwitterFakeNet/tree/master).
+The [first prediction pilot](research/pilot.md) compares static and temporal graph networks on later GossipCop stories. Temporal messages helped predict dataset labels. For 24-hour audience expansion the two models were nearly tied. The original implementation remains on [master](https://github.com/Aveek-Saha/TwitterFakeNet/tree/master).
 
 ## Explore
 
