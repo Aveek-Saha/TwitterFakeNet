@@ -1,5 +1,9 @@
 # Twitter Fake News Network
 
+**Current research** · [12 temporal graph questions and a pilot analysis](research/README.md) · [Literature review](research/literature.md)
+
+The original project and its reproduction instructions follow below.
+
 An exploration of the users responsible for the circulation of fake news Twitter. Specifically looking into how likely is it that an article shared by an user is fake.
 
 ## How to run

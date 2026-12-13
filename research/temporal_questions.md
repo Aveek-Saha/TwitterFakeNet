@@ -44,7 +44,9 @@ Use a separate categorical head over the audience and candidate story. Never sup
 4. Use chronological story-family splits, an earlier validation interval and no shared near-duplicate claims across folds. Keep test histories chronological, with no test verdict updates. Report paired uncertainty by story family, per-source prevalence, and publisher-held-out results. Check sensitivity to prolific accounts and archive coverage. Work with the same eligible stories in each paired test.
 5. A positive result needs gains over individual histories and overlap features that weaken when the relevant paths are disrupted. If masking changes scores but retraining performs equally well, report model dependence without a demonstrated predictive advantage. If chronological order adds little, a static history graph may suffice.
 
-## A reversal to investigate before training
+## Unadjusted overlap by source
+
+**Update.** The [stratified analysis](README.md#a-pilot-result-that-changes-the-question) finds much smaller gaps after weighting by the number of returning users. Read the following counts as the starting observation.
 
 I counted an overlap when any pair among the first five distinct sharers previously shared the same earlier article ID. Both historical events must precede the first observed share of the candidate. The two historical shares need no particular order for this statistic.
 
@@ -55,7 +57,7 @@ I counted an overlap when any pair among the first five distinct sharers previou
 
 The association reverses between sources. This is an exploratory observation from the full archive. It could reflect differences in time coverage, publishers, article matching, collection or user activity. It does not establish a behavioral mechanism. In particular, a user has fewer opportunities to overlap early in the collection.
 
-**First falsification test.** Does the reversal persist when the two groups are matched within each source on observation month, publisher where feasible, number of returning sharers, their prior activity, time to five and the popularity of prior stories? Report how many matched examples survive and whether covariates actually balance. Restrict to cases with adequate prior observation time. Repeat after excluding the highest-volume accounts and cases with timestamp ties. Compare a common encoder with separate source-specific readouts as a diagnostic, and test a source-blind model on the other domain. Measure whether restricting messages to previously shared stories helps or hurts in each domain. If either domain lacks comparable cases, say so. Full-archive summaries have already been inspected, so any holdout evaluation here is exploratory.
+**Further checks after stratifying by returning count.** Does the reversal persist when the two groups are matched within each source on observation month, publisher where feasible, number of returning sharers, their prior activity, time to five and the popularity of prior stories? Report how many matched examples survive and whether covariates actually balance. Restrict to cases with adequate prior observation time. Repeat after excluding the highest-volume accounts and cases with timestamp ties. Compare a common encoder with separate source-specific readouts as a diagnostic, and test a source-blind model on the other domain. Measure whether restricting messages to previously shared stories helps or hurts in each domain. If either domain lacks comparable cases, say so. Full-archive summaries have already been inspected, so any holdout evaluation here is exploratory.
 
 ## Path coverage and limits
 

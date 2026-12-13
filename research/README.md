@@ -1,42 +1,78 @@
-# When does sharing history help identify a false story?
+# When does a temporal GNN benefit from other people’s sharing histories?
 
-Start with the [temporal GNN questions and path audit](temporal_questions.md). The first test is whether messages from other users improve prediction, and why prior audience overlap shows opposite associations in the two datasets.
+**Proposed first study.** Given the first five distinct accounts observed sharing a story, does passing messages through *earlier stories and their audiences* improve prediction of the new story’s FakeNewsNet verdict after accounting for how much history was observable?
 
-**Primary question.** Given the first five distinct accounts we observe sharing a previously unseen story, does their prior network of shared stories help predict its FakeNewsNet verdict beyond the headline, publisher, activity and individual histories of those accounts?
+[Review of 49 works](literature.md) · [Path examples and interventions](temporal_questions.md) · [Overlap results](overlap_audit.csv) · [Archive counts](feasibility.txt)
 
-The original project assigned one label to an account from all of its shares. Here an account can share stories with different verdicts. Each prediction concerns one article, and the prediction time is explicit. Sharing can include criticism or debunking. The estimates apply to stories captured by FakeNewsNet, with no claim about endorsement or all news on Twitter.
+The original study reduced an account’s full history to one label. Here the same person can appear with different outcomes. Question 2 preserves the original user-centered aim. Question 1 gives us substantially more distinct test outcomes. Questions 7–11 ask what the trained GNN itself uses. No model has been fitted in this study yet.
 
-## Questions in priority order
+## A pilot result that changes the question
 
-1. **Does the network add anything beyond who shared the story?** Compare the same five people represented independently, with simple overlap statistics, and with a GNN over their prior sharing histories. A gain over the first comparison alone could be explained by a handful of shared neighbors.
-2. **Can the network help when a user has little history?** At a quarterly cutoff, estimate the probability that a returning user's first observed share of a new story next quarter carries a fake label. Condition on such a share occurring. Separate users with one or two prior stories from those with three or more. Use a two-hop user → earlier story → other user neighborhood, excluding the target story. Compare against activity, prior topic mix, and a model of the user's own sequence. Give unseen users a separate baseline because they have no graph history. This is the closest successor to the original question.
-3. **How early does the network become informative?** Compare one, three, five and ten distinct sharers. On the same set of stories reaching ten, measure the change with more observations. Separately report what fraction of all stories reach each threshold and how long it takes. Repeat at fixed time horizons so low-volume stories are represented too.
-4. **Does the graph capture anything beyond topic and publisher?** Evaluate within PolitiFact and GossipCop separately, hold out publisher domains, and test transfer in both directions. Train a probe to predict the dataset source from frozen graph representations. Strong source prediction warrants closer inspection. It cannot alone prove the model is taking a shortcut.
-5. **Do following and co-sharing networks encode different patterns?** On the same users compare separate and combined relation types in a relational GNN. Try both directions of following and test whether they add information after controlling for activity and shared topics. This is a retrospective association study. The April 2022 follow snapshot postdates the observed 2007–2018 tweets. Exclude it and 2022 profiles from historical forecasts.
+Two early accounts **overlap** if both previously shared the same article ID. A **returning account** has at least one earlier article. Freeze history just before the story’s first observed tweet. The table shows the percentage of fake-labeled stories with overlap minus the percentage without overlap, in percentage points. Each source is analyzed separately.
 
-## A first experiment that can fail informatively
+| Comparison | GossipCop gap | Stories with both groups represented | PolitiFact gap | Stories with both groups represented |
+|---|---:|---:|---:|---:|
+| All stories reaching five accounts | −61.21 | 17,164 | +38.15 | 643 |
+| Require at least two returning accounts | −59.71 | 16,386 | +13.54 | 320 |
+| Compare within exact returning count | −8.94 | 16,386 | +2.13 | 320 |
+| Also match observation month | −7.45 | 7,780 | +5.20 | 153 |
+| Also match prior activity band | −4.24 | 249 | +8.33 | 42 |
+| Also match URL host | −16.67 | 14 | Undefined | 0 |
 
-Build a timestamped bipartite graph with users and stories as nodes. Each edge records the first observed share of a story by a user. Use original matched tweets first. Test retweets separately because the collection is capped and uneven. Group equivalent URLs, near-duplicate headlines and repeated claim matches before splitting. Exclude tweet IDs with ambiguous article matches and conflicting article IDs.
+The [raw counts](temporal_questions.md#unadjusted-overlap-by-source) look like a reversal. Yet 778 of 1,085 GossipCop and 323 of 451 PolitiFact stories without overlap have fewer than two returning users. Overlap is impossible for them. Even among those with two or more, five returning people offer ten possible pairs while two offer only one.
 
-For a candidate story, freeze the graph immediately before its first observed share. A two-layer GraphSAGE model aggregates prior activity and earlier story features into user representations. Pool the first five users' representations without regard to order and combine them with the candidate headline. The two-hop path lets the model see who else shared the same earlier stories. Use only time-appropriate features. Fit transformations and learn parameters on training data only. Withhold future edges, later sharers, eventual volume, source folder, verdict, and full-period user statistics. The primary model also omits prior verdicts since their publication dates are unknown.
+**How the comparison works.** Keep strata containing both overlap and no-overlap stories. Average each group’s fake-label percentage across those strata using identical weights equal to the smaller group count in each stratum. With returning count alone, the weighted rates are 64.24% versus 73.17% for GossipCop and 71.00% versus 68.87% for PolitiFact. Gaps use unrounded rates. Weight totals are only 270 and 78 respectively. The table counts all stories in retained strata. It does not count matched pairs. Activity is the sum of the five users’ distinct previous article counts, grouped as 0, 1, 2–3, 4–7 and so on. Month is UTC. Host is a proxy for publisher.
 
-| Comparison | What it tests |
-|---|---|
-| Headline, domain, time to five shares and calendar information | How much is predictable without user identity or connections? |
-| Add independently pooled user history features | Does knowing the early audience help? |
-| Add degree, pairwise overlap and shared-neighbor counts | Do simple graph summaries suffice? |
-| Add learned historical neighborhoods | Is there value in message passing beyond those summaries? |
-| Retrain on shuffled historical edges preserving user activity, story popularity, broad topic and time windows | Does the gain depend on who actually shared what? |
+**Interpretation.** Both the population and its weighting change across rows. Sparse comparisons can be unstable. The smaller gaps show sensitivity to observed history. They cannot identify how much of the raw gap is caused by missing history, establish a cross-domain reversal, or show whether a GNN will help. The last row illustrates lack of comparable cases. The [full table](overlap_audit.csv) includes variants excluding ties. These are exploratory results from the full archive before grouping related stories.
 
-Keep candidate inputs, history horizon, tuning effort and test stories fixed. Shuffle only historical edges available before the relevant cutoff. Use a temporal GNN as the main encoder and a static history graph as an order control. Compare it with time-decayed pooling so recency alone has a fair baseline.
+## Twelve research questions
 
-**Evaluation.** Use rolling chronological windows with a separate validation period. Split by first observation of a story family, require the fifth share to occur within the scoring period, and train only on earlier examples. Measure average precision alongside prevalence, Brier score and calibration. Report paired differences with uncertainty clustered by story family. For next-share prediction, also account for repeated users and many users sharing the same story. Check whether one publisher, one prolific account or one viral story explains the gain.
+| ID | Question | Decisive comparison or measurement |
+|---|---|---|
+| 1 | Can an early audience predict an unseen story’s verdict? | On the same five accounts, compare individual histories, pairwise summaries and messages from other users via earlier articles. |
+| 2 | Whose next observed new story will carry a fake label? | At each quarter boundary, condition on a returning user sharing a newly observed story next quarter. Predict the first such outcome using pre-quarter history. Compare one or two prior articles with longer histories. Count distinct outcome stories. |
+| 3 | How early is the graph useful? | Score at 1, 3, 5 and 10 accounts on a common cohort, then report coverage separately. Also score all eligible stories at 1, 6 and 24 hours after first observation, including slow stories. |
+| 4 | Does structure add information beyond topic, publisher and observation opportunity? | Match model inputs, measure within-source gains, hold out publishers and perturb degree-preserving historical edges. Probe embeddings for source and activity. |
+| 5 | Which relations help? | Compare sharing, timestamped retweets and publisher edges separately and jointly. Compare directed following with co-sharing only in a retrospective study of the same users. |
+| 6 | Do learned patterns transfer to new audiences? | Test unseen accounts with and without new history, unseen publishers and both directions of GossipCop–PolitiFact transfer. Compare ID-free and ID-aware models. Report limited support. |
+| 7 | How far do useful messages travel? | Compare one, two and three strictly time-ordered hops with matched capacity. Distinguish the other sharer’s presence from their own earlier history. |
+| 8 | Does encounter order matter when connections are identical? | Compare static and temporal encoders. Swap historical event order within articles, replay, and compare with a timing-only model. |
+| 9 | How long is useful graph memory? | Rebuild states using 1, 7, 30, 90 days or all history. Compare equal event budgets, fixed decay and learned memory. |
+| 10 | Which messages change a prediction, and should the model sometimes ignore them? | Block messages, replay from clean states, compare matched random removals, then retrain. Test a rule for using neighbors only when reliable. |
+| 11 | Can self-supervision recover reusable communities? | Mask past interactions or forecast the next observed topic using training history only. Test frozen embeddings under few labels and source shift against random initialization, activity and simple community assignments. |
+| 12 | Will a story reach new parts of the network or reinforce its early audience? | Predict the [sixth account category](temporal_questions.md#a-second-task-with-a-graph-outcome) or subsequent audience composition within 24 hours. Separate unknown users, previously connected users and known outsiders. |
 
-**Decision rule.** A convincing structural result improves on independent pooling and simple graph summaries across time windows and weakens under edge shuffling. If gains disappear within source or on unseen publishers, report where they fail. If pooled histories match the GNN, the audience may still be informative while the additional value of network structure remains unproven.
+## Three studies worth pursuing
 
-## Scope
+### 1. Does cross-article message passing survive a fair comparison?
 
-This is a retrospective experiment using archived labels. The first observed tweet can be much later than publication, and a tweet ID match does not guarantee endorsement or even a correct article match. Manually check a stratified sample of the tweet–story links before modeling. Unobserved shares and missing retweets prevent reliable claims about exposure, transmission paths, or causal influence.
+Start with questions 1, 4, 7 and 8. [DECOR](https://bhooi.github.io/papers/decor_kdd23.pdf) already tackles degree effects and [SEAGEN](https://jianzhongqi.github.io/assets/pdf/PAKDD2023_FakeNewsDetection.pdf) already models event timing. [Karn and Jensen’s preprint](https://arxiv.org/abs/2512.06638) questions the value of edges in shallow article graphs. The open test here is whether the earlier activities of people outside the five-person audience help after controlling for both personal history and opportunities to overlap.
+
+1. **Validate the observations.** FakeNewsNet used [headline-derived searches](https://arxiv.org/pdf/1809.01286). Audit a sample stratified by source, verdict, year and overlap. Record direct URL matches, discussion of the same claim, corrections, unrelated matches and ambiguous timestamps. Check disagreements between the earliest tweets and reliable publication dates. Rerun on a stricter subset. Establish the source of each headline and remove explicit verdict text.
+2. **Construct the graph.** One edge per account and article at the first observed matching tweet. Group canonical URLs, near-duplicate headlines and repeated claims before splitting. Exclude ambiguous tweet matches and conflicting IDs. Remove the query family from its history. Freeze all historical features just before first observation. The head sees the prefix up to scoring time. Process equal timestamps together without passing simultaneous messages. Report sensitivity to tied boundaries.
+3. **Build strong controls.** Compare headline and URL host plus time and prefix timing, then add activity, per-user topic sequences and time-decayed pooling. Add degree, pairwise overlap and historical article popularity. Include both boosted trees and an independent neural encoder with the same pooling head. Keep a graph-only comparison and a headline-enhanced one. Use train-only transformations.
+4. **Estimate unexpected overlap.** Count shared earlier stories across all ten early pairs. Compare with the mean under repeated historical edge swaps within time and topic bins that preserve account activity and story popularity. Avoid duplicate edges, future events and events preceding the story’s availability. Record successful swaps and dispersion. Report excess counts and flag zero-variance cases. This continuous comparison retains information lost by the binary overlap indicator. It remains to be run.
+5. **Test messages.** Use a depth-limited [TGAT](https://arxiv.org/abs/2002.07962) variant before recurrent memory. Score identical queries at each depth and after disabling peer messages. For an order control, permute timestamps within historical articles in narrow bins, retain the same edges, and measure changes in user recency. Compare with separately retrained models on perturbed histories. Keep the original personal-history branch fixed in the peer intervention. See the [ordered path example](temporal_questions.md#a-concrete-path).
+6. **Make the decision.** The primary comparison is paired held-out log loss against the strongest validation-selected individual-history plus overlap control. Improvement across windows that weakens after degree-preserving swaps supports useful structure. If the temporal model also beats the static control and loses its advantage under time perturbation, order deserves further study. If only masking hurts, the fitted model relied on messages, but another model can compensate. A null result can explain when simple overlap suffices.
+
+### 2. When should the model ignore its neighbors?
+
+Questions 9–11 suggest a methods paper if benefits vary by coverage. Compare the two raw tweet archives on the same queries, holding audience and scoring time fixed while changing the historical edges available. Separately rebuild prefixes from each scrape to measure selection effects. These are overlapping snapshots of the same collection. Simulate random loss, loss of active accounts and shortening the observation window. Keep truth labels fixed.
+
+Following the idea of [SSPC](https://aclanthology.org/2026.emnlp-main.1279/), train a small model on rolling out-of-fold predictions to combine personal-history and peer-message estimates using observable history length, active pair counts and unexpected overlap. Compare always using peers, never using peers, a constant blend and a simple minimum-history rule. Test on later periods and unseen publishers. Report calibration, log loss and how often peers are used at each coverage level. If a constant blend wins, the adaptive rule has no demonstrated advantage.
+
+### 3. Can we forecast audience expansion without using verdicts?
+
+Question 12 offers a second primary outcome if graph histories predict spread better than veracity. Only 485 of 15,305 returning sixth accounts lack overlap with the early audience in the unrestricted screen. Start by sizing the full 24-hour distribution. Predict both whether more accounts arrive and the fraction of subsequent distinct arrivals from outside the historical neighborhood, conditional on arrivals. Keep first-time accounts separate. Treat incomplete follow-up as censored. Compare with burst timing, prior audience diversity and simple community counts. Use verdicts only to break down performance afterward.
+
+Question 2 is the closest continuation of the original project. Defer it until there are enough independent outcome stories per window. Aggregate across users and account for clustering by both user and story. Avoid treating absence of a recorded share as a negative example.
+
+## Evaluation boundaries
+
+- Use rolling chronological training, validation and test windows by first observation of each story family. Require scoring times to fall inside the assigned period. Exclude unfinished outcomes at split boundaries. Freeze tuning before evaluating later windows. The archive has already been explored, so an external replication would strengthen any claim.
+- Omit source folders, future activity, final popularity and historical verdicts from features. Verdict availability dates are unknown. Training on archived labels is retrospective. Exclude the April 2022 profiles and follow graph in the Tweego archive from 2007–2018 forecasts. Treat unevenly captured retweets as a separate sensitivity test.
+- Start within GossipCop. Report PolitiFact separately, with uncertainty. Track average precision against prevalence, Brier score and calibration alongside log loss. Pair predictions by story, aggregate by claim family and check uncertainty across calendar blocks and training seeds. Repeat without the busiest users or largest publishers. Distinguish transfer without target tuning from adaptation.
+- Co-sharing records neither exposure nor endorsement. Counterfactual changes to model inputs explain model behavior. They cannot establish who influenced whom. All targets describe this observed collection.
 
 ## Feasibility from the two original scrapes
 
@@ -63,3 +99,10 @@ python3 research/feasibility.py --archives /mnt/c/Users/aveek/Downloads --zip /t
 ```
 
 The [screening script](feasibility.py) reads archive data in memory and prints aggregates. It uses tweet creation timestamps, breaks ties by ID and measures prior history strictly before the candidate's first observation. Quarterly counts require a prior share and a story first seen anywhere in the cohort during that quarter. This research directory is independent of the legacy training and audit code.
+
+To reproduce the overlap table and run the synthetic chronology and weighting tests, use the same CSV and archive locations.
+
+```bash
+python3 research/overlap_audit.py --archives /mnt/c/Users/aveek/Downloads --zip /tmp/fakenet-tools/usr/lib/7zip/7z
+python3 -m unittest discover -s research -v
+```
