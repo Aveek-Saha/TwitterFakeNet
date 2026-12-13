@@ -1,5 +1,7 @@
 # When does sharing history help identify a false story?
 
+Start with the [temporal GNN questions and path audit](temporal_questions.md). The first test is whether messages from other users improve prediction, and why prior audience overlap shows opposite associations in the two datasets.
+
 **Primary question.** Given the first five distinct accounts we observe sharing a previously unseen story, does their prior network of shared stories help predict its FakeNewsNet verdict beyond the headline, publisher, activity and individual histories of those accounts?
 
 The original project assigned one label to an account from all of its shares. Here an account can share stories with different verdicts. Each prediction concerns one article, and the prediction time is explicit. Sharing can include criticism or debunking. The estimates apply to stories captured by FakeNewsNet, with no claim about endorsement or all news on Twitter.
@@ -26,7 +28,7 @@ For a candidate story, freeze the graph immediately before its first observed sh
 | Add learned historical neighborhoods | Is there value in message passing beyond those summaries? |
 | Retrain on shuffled historical edges preserving user activity, story popularity, broad topic and time windows | Does the gain depend on who actually shared what? |
 
-Keep candidate inputs, history horizon, tuning effort and test stories fixed. Shuffle only historical edges available before the relevant cutoff. Test a temporal GNN if a simple GNN shows useful signal or if the question specifically concerns timing. Compare it with time-decayed pooling so recency alone has a fair baseline.
+Keep candidate inputs, history horizon, tuning effort and test stories fixed. Shuffle only historical edges available before the relevant cutoff. Use a temporal GNN as the main encoder and a static history graph as an order control. Compare it with time-decayed pooling so recency alone has a fair baseline.
 
 **Evaluation.** Use rolling chronological windows with a separate validation period. Split by first observation of a story family, require the fifth share to occur within the scoring period, and train only on earlier examples. Measure average precision alongside prevalence, Brier score and calibration. Report paired differences with uncertainty clustered by story family. For next-share prediction, also account for repeated users and many users sharing the same story. Check whether one publisher, one prolific account or one viral story explains the gain.
 
