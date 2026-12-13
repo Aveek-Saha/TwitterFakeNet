@@ -24,6 +24,7 @@
   <div class="row source" id="explore">
    <span>FakeNewsNet · 2007–2022</span>
    <button id="about">Methodology</button>
+   <a href="#followers">Followers ↓</a>
   <div class="segment" role="group" aria-label="Dataset" id="sources"><button data-value="all" aria-pressed="true">All sources</button><button data-value="gossipcop">GossipCop</button><button data-value="politifact">PolitiFact</button></div>
  </div>
  </div>
@@ -47,6 +48,30 @@
    <div id="split"></div>
   </section>
  </div>
+ <section class="section" id="followers">
+  <div class="row"><h2>Follower neighborhoods</h2><small>April 2022 · Both sources</small></div>
+  <p id="followIntro"></p>
+  <div class="row" id="followControls">
+   <select id="community" aria-label="Center the follower graph on a group"></select>
+   <div class="segment small" role="group" aria-label="Follow direction" id="followDirection">
+    <button aria-pressed="true">Following</button><button aria-pressed="false">Followers</button>
+   </div>
+  </div>
+  <div class="neighborhood">
+   <div id="followChart" role="img" aria-label="Observed follow links between account groups"></div>
+   <div>
+    <p id="followFocus" aria-live="polite"></p>
+    <table id="followCounts" aria-label="Observed directed links by group"></table>
+   </div>
+  </div>
+  <p class="note">Select a group to center it. Arrows point to the group being followed. Thicker arrows show more links. Small groups are pooled as Other. A dash means no count is published.</p>
+  <details><summary>Did outside sharers follow the first five?</summary>
+   <p class="note">For each arrival with a nonempty list, we checked whether they followed any of the first five. We also checked the same account against groups from other stories in the same month and arrival category. An account can appear on several stories.</p>
+   <div class="scroll"><table id="arrivalCounts" aria-label="Later follow ties by type of arrival in the January–June 2018 expansion sample"></table></div>
+   <p class="note" id="arrivalDifference"></p>
+   <p class="note">The lists postdate the original posts. They cannot establish who saw the story or when a connection formed. <a href="https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/networks.md">Coverage and comparison method ↗</a></p>
+  </details>
+ </section>
  <section class="section" id="activity">
   <div class="row"><h2>Activity over time</h2><div class="segment small" role="group" aria-label="Time interval" id="period"><button data-value="year" aria-pressed="true">Yearly</button><button data-value="month">2017–18 monthly</button></div></div>
   <p>Original posts end in December 2018. Retweets continue through April 2022.</p>
@@ -76,6 +101,8 @@
    </div>
    <select id="experiment" aria-label="Comparison">
     <option value="histories">Sharing histories</option>
+    <option value="diffusion">Historical diffusion</option>
+    <option value="followers">2022 followers</option>
     <option value="ablation">History controls</option>
     <option value="new">Pair GNNs</option>
     <option value="checks">Graph controls</option>
@@ -104,6 +131,7 @@
  <div class="row"><h2>Methodology</h2><form method="dialog"><button aria-label="Close" class="square">×</button></form></div>
  <h3>What is counted?</h3><p>GossipCop and PolitiFact provide article labels. A story is a catalog ID with at least one unambiguously linked original post. Accounts are unique across posts, retweets and replies in the selected source. The same account can appear in both sources. Posts include discussion and corrections. Sharing does not establish endorsement.</p>
  <h3>Reading the network</h3><p>Each node groups stories by URL host and verdict. The same host can appear twice. We show up to 105 groups with at least five stories, ranked by story count. For each group we keep its five closest neighbors by the fraction of shared original sharers among their combined audiences, requiring at least five shared accounts. A line means overlap, not direct influence. Positions are illustrative.</p>
+ <h3>Follower neighborhoods</h3><p>We group accounts with archived following lists using Leiden on the undirected network. Mutual connections count twice. We then count directed links between the groups. A public link needs at least ten connections, five distinct origins and five distinct destinations. The group layout is illustrative. The snapshot is incomplete and postdates the stories.</p>
  <h3>Timing and audiences</h3><p>Time is UTC. Timeline bars count observed events. The first and last years are partial. Replies are associated with threads. Only original posts count toward audience expansion and repeat sharing.</p>
  <p>We freeze account histories just before each story first appears, using both sources. The expansion cohort requires five distinct accounts, at least two with history, no tie across the fifth and sixth, and 24 hours before the last original share in the source. Categories are mutually exclusive. Comparisons are descriptive and sensitive to collection coverage.</p>
  <h3>Sources and privacy</h3><p>Historical scrapes were supplemented with Ahren09 and DECOR records. The site contains aggregate statistics only. No account identifiers, individual posts or article links are published.</p>

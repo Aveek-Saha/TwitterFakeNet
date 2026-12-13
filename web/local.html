@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TwitterFakeNet · Private neighborhoods</title>
+<style>/*STYLE*/
+#ego{height:clamp(350px,55vh,640px)}
+#search,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}
+input[type=search]{background:var(--surface);border:1px solid var(--strong-border);color:white;font:14px var(--mono);padding:12px;width:235px}
+button{padding:0 12px;border:1px solid var(--strong-border)}
+button:disabled{color:var(--weak-text);cursor:default}
+#focus{font-size:clamp(22px,4vw,36px)}
+#notice{color:#f4f578}
+#edges button{border:none;text-decoration:underline}
+#edges td{padding:1px 6px}
+input,select{max-width:100%}
+label{font-size:13px}
+</style></head>
+<body><main class="shell">
+<div class="heading">
+<small>TwitterFakeNet / April 2022 · Private, offline</small>
+<h1>Follower neighborhoods</h1>
+<p>Each arrow points from a list owner to an account they followed. Lists were collected years after the original posts. Missing lists leave outgoing ties unknown.</p>
+<form id="search"><input type="search" aria-label="Account ID or local number" placeholder="Twitter ID or #number" id="query" required autocomplete="off">
+<button>Find account</button><button type="button" id="back">Back</button><button type="button" id="home">Reset</button>
+<label><input type="checkbox" id="reveal"> Show Twitter IDs</label></form>
+<p id="notice" role="alert"></p><small id="inventory"></small>
+</div>
+<section class="section">
+<h2 id="focus"></h2>
+<p class="note" id="info" aria-live="polite"></p>
+<div class="controls"><select id="direction" aria-label="Neighborhood">
+<option value="all">All observed neighbors</option><option value="in">Followers</option>
+<option value="out">Following</option><option value="both">Mutual only</option></select>
+<select id="limit" aria-label="Neighbors per page"><option value="24">24 per page</option>
+<option value="48">48 per page</option><option value="96">96 per page</option></select>
+<label><input type="checkbox" id="ties" checked> Ties between neighbors</label></div>
+<div id="ego" role="img" aria-label="Directed one-hop follower neighborhood"></div>
+<div class="key"><span class="dot" style="--c:#aa97e2">Mutual</span><span class="dot" style="--c:#85b3bd">Follows center</span><span class="dot" style="--c:#e2e2e5">Followed by center</span></div>
+<p class="note">Select a node or table entry to recenter. The view shows one page of neighbors at a time, ranked by observed incoming ties. Use zoom or drag to inspect.</p>
+<div class="controls"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+<div class="scroll"><table><thead><tr><th>Account</th><th>Relationship</th><th>Followers here</th><th>Following here</th></tr></thead><tbody id="edges"></tbody></table></div>
+</section>
+<footer>Keep this file private. It contains IDs and links for list owners and original sharers with observed connections. Counts are restricted to these accounts.</footer>
+</main>
+<script>const snapshot=/*DATA*/;</script><script>/*SCRIPT*/</script></body></html>

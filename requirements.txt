@@ -4,3 +4,4 @@ scikit-learn==1.10.0
 scipy==1.18.1
 threadpoolctl==3.8.0
 torch==2.15.0
+igraph==1.0.0

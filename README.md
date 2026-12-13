@@ -4,6 +4,8 @@
 
 Given the first five accounts observed sharing a story, what does their earlier sharing network tell us about its FakeNewsNet verdict and who will share it next?
 
+The [neighborhood experiments](research/networks.md) test historical co-sharing walks and recent communities. A separate retrospective analysis compares the April 2022 follower graph with coverage, connection counts and shuffled links. The actual links gave no consistent improvement over counts. [Explore the follower graph](https://home.aveek.io/TwitterFakeNet/#followers) or [build the private account browser](research/networks.md#reproduction-and-private-explorer).
+
 The [history experiments](research/history.md) compare recurrent memory, shared-article hypergraphs and simpler pooling. On the main January–June GossipCop sample, validation-selected models improved verdict log loss from 0.1118 to 0.0888. The richer history mattered more than how the accounts were connected. The earlier pooled-pair model remains competitive for predicting audience expansion.
 
 The [pair and transition experiments](research/architectures.md) model past co-sharing and forecast audience changes at 1, 6 and 24 hours. On the main GossipCop sample, 24-hour log loss improved from 0.3228 to 0.3187. A simpler model that pooled the pair information performed equally well. [Explore the comparisons](https://home.aveek.io/TwitterFakeNet/#pilot) or see [CUDA training in WSL](research/README.md#cuda-training-in-wsl).

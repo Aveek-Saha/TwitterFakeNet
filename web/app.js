@@ -1,3 +1,6 @@
+import arrivals from './arrivals.js';
+import followSummary from './followSummary.js';
+import networkScores from './networkScores.js';
 import historyScores from './history.js';
 import experiments from './experiments.js';
 import pilot from './pilot.js';
@@ -177,6 +180,57 @@ $('download').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([csv.map(l=>l.join(',')).join('\n')],{type:'text/csv'}));
   a.download='summary-'+state.sources+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+const categories={outside:'Outside',linked:'Prior co-sharer',newcomer:'Newcomer'};
+$('arrivalCounts').innerHTML='<thead><tr><th>Arrival</th><th>All</th><th>With lists</th><th>Matched</th><th>Actual</th><th>Other stories</th></tr></thead><tbody>'+
+  Object.entries(categories).map(([k,title])=>{
+    const {total,covered,hits,expected}=arrivals[k];
+    return `<tr><th scope="row">${title}</th><td>${fmt(total)}</td><td>${fmt(covered)}</td><td>${fmt(hits)}</td><td>${pct(hits,covered)}</td><td>${pct(expected,1)}</td></tr>`;
+  }).join('')+'</tbody>';
+const [gap,lower,upper]=arrivals.outside.interval.map(n=>(100*n).toFixed(2));
+$('arrivalDifference').textContent=`For outside arrivals in January–June 2018, the difference was ${gap} percentage points. The 95% weekly interval (${lower} to ${upper} points) includes zero.`;
+const followChart=render('followChart');
+const groupName=i=>i===followSummary.residual?'Other':'Group '+(i+1);
+const {owners,edges,reciprocal}=followSummary;
+$('followIntro').textContent=fmt(owners)+' accounts with archived lists form '+fmt(edges)+
+  ' directed links to one another. '+pct(reciprocal,edges)+' of these links are mutual. The snapshot was collected years after the original posts.';
+$('community').innerHTML=followSummary.nodes.map(([size],i)=>
+  `<option value="${i}">${groupName(i)} · ${fmt(size)}</option>`).join('');
+let incoming=false;
+function followerView(){
+  const center=+$('community').value;
+  const [size,internal]=followSummary.nodes[center];
+  const compact=followChart.getWidth()<370;
+  const other=followSummary.nodes.map((_,i)=>i).filter(i=>i!==center);
+  const nodes=followSummary.nodes.map(([n],i)=>{
+    const angle=2*Math.PI*other.indexOf(i)/other.length;
+    return {name:groupName(i),value:n,x:i===center?0:Math.cos(angle)*(compact?1:1.42),
+      y:i===center?0:Math.sin(angle),symbolSize:(compact?32:42)+Math.sqrt(n/owners)*(compact?22:40),
+      itemStyle:{color:i===center?'#f4f578':'#85b3bd'},
+      label:{show:true,...labelFont,color:'#070708',fontSize:compact?10:12,
+        formatter:i===followSummary.residual?'…':String(i+1)}};
+  });
+  const links=followSummary.links.filter(row=>row[incoming?1:0]===center).map(([source,target,value])=>
+    ({source,target,value,lineStyle:{width:1+Math.sqrt(value/1200),opacity:.8,color:'#85b3bd'}}));
+  followChart.setOption({animation:false,tooltip:{...tooltip,formatter:p=>p.dataType==='edge'?
+    groupName(p.data.source)+' → '+groupName(p.data.target)+' · '+fmt(p.value)+' links':p.name+' · '+fmt(p.value)+' accounts'},
+    series:[{type:'graph',layout:'none',left:38,right:38,top:42,bottom:42,data:nodes,links,
+      edgeSymbol:['none','arrow'],edgeSymbolSize:13,emphasis:{focus:'adjacency'}}]},true);
+  $('followFocus').textContent=groupName(center)+' has '+fmt(size)+' accounts and '+fmt(internal)+' links within the group.';
+  const byGroup=new Map(links.map(l=>[incoming?l.source:l.target,l.value]));
+  $('followCounts').innerHTML='<thead><tr><th>'+(incoming?'From':'To')+'</th><th>Accounts</th><th>Links</th></tr></thead><tbody>'+
+    other.map(i=>`<tr><td><button data-group="${i}">${groupName(i)}</button></td><td>${fmt(nodes[i].value)}</td><td>${byGroup.has(i)?fmt(byGroup.get(i)):'—'}</td></tr>`).join('')+'</tbody>';
+}
+function centerOn(i){$('community').value=i;followerView();}
+$('community').onchange=followerView;
+$('followCounts').onclick=e=>{if(e.target.dataset.group)centerOn(e.target.dataset.group);};
+followChart.on('click',p=>{if(p.dataType==='node')centerOn(p.dataIndex);});
+for(const button of $('followDirection').children)button.onclick=()=>{
+  incoming=button===$('followDirection').lastElementChild;
+  for(const b of $('followDirection').children)b.setAttribute('aria-pressed',button===b);
+  followerView();
+};
+followerView();
+
 function highlight(){
   const end=window.scrollY+innerHeight>=document.documentElement.scrollHeight-3;
   const id=end||$('pilot').getBoundingClientRect().top<160?'pilot':$('audience').getBoundingClientRect().top<160?'audience':$('activity').getBoundingClientRect().top<160?'activity':$('network').getBoundingClientRect().top<160?'network':'overview';
@@ -184,12 +238,13 @@ function highlight(){
 }
 window.addEventListener('scroll',highlight,{passive:true});
 update();highlight();
-for(const chart of [map,ring,series]){
+for(const chart of [map,ring,series,followChart]){
   new ResizeObserver(()=>{
     const el=chart.getDom();
     if(chart.getWidth()===el.clientWidth&&chart.getHeight()===el.clientHeight)return;
     chart.resize();
     if(chart===map)network();
+    if(chart===followChart)followerView();
   }).observe(chart.getDom());
 }
 document.fonts.ready.then(()=>{network();timeline();});
@@ -243,6 +298,27 @@ function historyComparison(result,audience,control,july){
     'Each account contributes up to 12 past stories. The hypergraph links accounts through shared stories. Recurrent memory processes those events in order.');
   $('methodsLink').href='https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/history.md';
 }
+function networkComparison(result,audience,retro,july){
+  const names={previous:audience?'Earlier recurrent memory':'Earlier pooled events',blind:'No monthly inputs',
+    local:'Monthly activity',walk:'Activity + walks',community:'Activity + communities',
+    both:'Both graph features',coverage:'Add list coverage',degree:'Add connection counts',
+    random:'Counts + shuffled links',follow:'Counts + observed links'};
+  const keys=retro?['both','coverage','degree','random','follow']:['previous','blind','local','walk','community','both'];
+  scoreTable(keys,names,result.metrics,retro?'follow':'both');
+  const [d,lo,hi]=result.comparisons[retro?'follow_degree':'both_local'];
+  const detail=july?'July has too few weeks for a reliable interval.':
+    '95% weekly bootstrap interval '+lo.toFixed(5)+' to '+hi.toFixed(5)+'.';
+  const contrast=retro?'Observed links minus counts alone':'Both graph features minus monthly activity';
+  $('difference').textContent=contrast+' in log loss was '+d.toFixed(5)+'. '+detail;
+  if(retro){
+    $('sampleNote').textContent='Retrospective only · The follower snapshot postdates these posts. '+$('sampleNote').textContent;
+  }
+  $('interpretation').textContent=retro?
+    'At least one of the first five had a saved list on '+pct(result.coverage.any,result.n)+
+    ' of stories. All variants include both historical graph features. Shuffling preserves incoming and outgoing counts.':
+    'The monthly snapshot precedes the first post. Walks carry past activity through shared stories. Communities summarize groups from the preceding 60 days. The earlier model uses a different prediction layer.';
+  $('methodsLink').href='https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/networks.md';
+}
 function compareModels(){
   const sample=$('sample').value;
   const target=$('target').querySelector('[aria-pressed=true]').dataset.value;
@@ -250,11 +326,13 @@ function compareModels(){
   const memory=view==='histories'||view==='ablation';
   const original=view==='pilot', checks=view==='checks', audience=target==='expansion';
   const period=$('testPeriod').querySelector('[aria-pressed=true]').dataset.value;
-  $('testPeriod').hidden=!memory;
-  const result=memory?historyScores[sample][target][period]:(original?pilot:experiments)[sample][target];
+  const networkView=view==='followers'||view==='diffusion';
+  $('testPeriod').hidden=!(memory||networkView);
+  const result=networkView?networkScores[sample][target][period]:memory?historyScores[sample][target][period]:(original?pilot:experiments)[sample][target];
   const {n,positive,metrics}=result;
-  $('sampleNote').textContent=(memory?'':'January–June 2018 · ')+fmt(positive)+' of '+fmt(n)+' test stories '+
+  $('sampleNote').textContent=(memory||networkView?'':'January–June 2018 · ')+fmt(positive)+' of '+fmt(n)+' test stories '+
     (audience?'reached an outside account. ':'had a fake label. ')+samples[sample];
+  if(networkView)return networkComparison(result,audience,view==='followers',period==='july');
   if(memory)return historyComparison(result,audience,view==='ablation',period==='july');
   const focus=original?'temporal':audience?'transition':'pairs';
   const reference=original?'static':!checks?'temporal':audience?'permuted_transition':'permuted';

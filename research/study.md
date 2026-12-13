@@ -4,7 +4,7 @@
 
 Use the [recovered graph](recovery.md) as the working dataset. Leave the remaining tweet IDs unresolved. The project has two prediction targets and one shared investigation of temporal GNNs. Start with independently trained models for each target. This lets us discover whether the same representation helps both. The counts below are exploratory. The [first trained models](pilot.md) cover the fifth-share verdict and 24-hour expansion tasks.
 
-The [second experiment](architectures.md) tests attention between pairs of early sharers and a three-state audience forecast. The [third experiment](history.md) compares recurrent and hypergraph models with pooled histories and adds July 2018 as a later test period.
+The [second experiment](architectures.md) tests attention between pairs of early sharers and a three-state audience forecast. The [third experiment](history.md) compares recurrent and hypergraph models with pooled histories and adds July 2018 as a later test period. The [fourth experiment](networks.md) examines monthly co-sharing walks and recent communities. A separate retrospective analysis measures later follow ties among early sharers and returning arrivals.
 
 ## 1. Misinformation prediction
 
@@ -71,6 +71,6 @@ Compare within first-observation month, number of returning early users and tota
 
 ## Evaluation and reproduction
 
-Validate tweet–article relevance, group repeated claims and canonical URLs, then recompute the screen. Use rolling chronological splits with training outcomes fully observed before validation and test queries. Fit text transforms, communities and learned features on eligible history alone. Keep verdicts out of graph updates. Allow subsequent observed interactions to enter history in timestamp order. Exclude the 2022 follow and profile snapshot. Check uncertainty by claim family and calendar block across seeds. The archive has already been inspected, so these analyses remain exploratory.
+Validate tweet–article relevance, group repeated claims and canonical URLs, then recompute the screen. Use rolling chronological splits with training outcomes fully observed before validation and test queries. Fit text transforms, communities and learned features on eligible history alone. Keep verdicts out of graph updates. Allow subsequent observed interactions to enter history in timestamp order. Exclude the 2022 follow and profile snapshot from historical forecasts. Report any use of the later network as retrospective. Check uncertainty by claim family and calendar block across seeds. The archive has already been inspected, so these analyses remain exploratory.
 
 Follow the [build instructions](README.md) for the private Parquet files and aggregate comparisons.

@@ -224,3 +224,20 @@ dialog h3{margin-top:24px}
 #testPeriod[hidden]{display:none}
 #testPeriod{margin:0 0 12px}
 #scores tbody tr:last-child{background:var(--surface)}
+#followers .row{flex-wrap:wrap}
+#followControls{justify-content:start;margin:22px 0 12px}
+.neighborhood{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center;margin-bottom:20px}
+#followChart{height:370px;min-width:0}
+#followFocus{margin-bottom:16px;color:var(--foreground)}
+#followCounts button{min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--strong-border)}
+#followCounts td{padding:5px 9px}
+#followers details p+p{margin-top:12px}
+@media(max-width:800px){
+  .neighborhood{grid-template-columns:minmax(0,1fr);gap:16px}
+  #followChart{height:300px}
+}
+@media(max-width:620px){
+  .source a{order:1}
+  .row.source{gap:10px}
+}
+#followers .scroll{margin:16px 0}

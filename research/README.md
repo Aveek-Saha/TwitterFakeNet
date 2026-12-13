@@ -46,7 +46,7 @@ The private output lives in `../TwitterFakeNet-private/graph-v1`. Each table use
 
 The 2022 records take precedence over repeated 2021 records. Original tweets must link to exactly one unambiguous catalog ID. Each response must reference a retained original and occur at or after it. The build excludes 27,391 candidate responses failing that join or time condition. A reply root is an archived thread association. It may differ from a direct parent.
 
-The stream contains 1,871,493 original posts, 1,262,067 retweets and 392,034 replies. Original posts run from June 2007 through December 2018. Retweets extend through April 2022. Use only events available before the prediction cutoff. Do not feed the verdict, source folder, eventual activity, eligibility or future outcomes into the model. Historical follower snapshots are excluded.
+The stream contains 1,871,493 original posts, 1,262,067 retweets and 392,034 replies. Original posts run from June 2007 through December 2018. Retweets extend through April 2022. Use only events available before the prediction cutoff. Do not feed the verdict, source folder, eventual activity, eligibility or future outcomes into the model. The 2022 follow snapshot enters only the separate [retrospective analysis and neighborhood explorer](networks.md).
 
 ## Time-respecting paths
 
