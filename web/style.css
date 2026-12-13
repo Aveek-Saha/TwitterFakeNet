@@ -215,3 +215,9 @@ dialog h3{margin-top:24px}
 @media(max-width:415px){
   #target button{padding:0 7px;font-size:11px}
 }
+#pilot #experiment{width:205px}
+#interpretation{margin-bottom:12px}
+@media(max-width:740px){
+  #pilot #experiment,#pilot #sample{width:100%}
+  #pilot .row{justify-content:start}
+}

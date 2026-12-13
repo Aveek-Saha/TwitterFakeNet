@@ -75,7 +75,7 @@ The headline baseline uses TF-IDF unigrams and bigrams plus one-hot URL hosts an
 
 ## Reproduce
 
-Start with the [private graph and archive](README.md) and the pinned requirements. The run used Python 3.14 and CPU PyTorch. Use a fresh output directory for each build. The scripts keep all intermediate files and predictions outside Git.
+Start with the [private graph and archive](README.md) and the pinned requirements. The historical run used Python 3.14 and CPU PyTorch. New training defaults to [CUDA](README.md#cuda-training-in-wsl). The commands below explicitly reproduce the original CPU reference. Use a fresh output directory for each build. The scripts keep all intermediate files and predictions outside Git.
 
 ```sh
 .venv/bin/python research/screen.py
@@ -84,7 +84,7 @@ Start with the [private graph and archive](README.md) and the pinned requirement
 for sample in unique lexical removed; do
   .venv/bin/python research/compare.py --graph "../TwitterFakeNet-private/screen-v1/$sample"
   for task in label expansion; do
-    .venv/bin/python research/pilot.py --cohort "$sample" --target "$task"
+    .venv/bin/python research/pilot.py --device cpu --classic --cohort "$sample" --target "$task"
   done
 done
 .venv/bin/python research/score.py --publish

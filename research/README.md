@@ -2,12 +2,28 @@
 
 [Study plan](study.md) · [Dataset provenance](recovery.md) · [Literature review](literature.md)
 
+## CUDA training in WSL
+
+The training entry points default to CUDA and fail clearly if the device is unavailable. This run used WSL 2, an NVIDIA GeForce RTX 5080 Laptop GPU, Windows driver 617.42 and PyTorch 2.15.0+cu132. The Windows driver exposes the device through `/dev/dxg`. Run GPU commands in a WSL session with access to it. A sandbox can hide the device even when the driver is working. See [NVIDIA’s WSL guide](https://docs.nvidia.com/cuda/wsl-user-guide/index.html) and the [official PyTorch installer](https://pytorch.org/get-started/locally/).
+
+In a fresh Python 3.14 project environment, install the CUDA wheel first. This also replaces a CPU-only wheel of the same release. No separate Linux NVIDIA display driver is needed inside WSL.
+
+```sh
+/usr/lib/wsl/lib/nvidia-smi
+.venv/bin/python -m pip install --index-url https://download.pytorch.org/whl/cu132 torch==2.15.0+cu132
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -c 'import torch; print(torch.cuda.get_device_name(), torch.version.cuda)'
+```
+
+Use the [architecture experiments](architectures.md#scope-and-reproduction) once the private graph and pilot screens are available. Training holds tensors on the GPU and uses fused AdamW. DuckDB preprocessing, NumPy graph construction and evaluation run on the CPU. To reproduce the historical CPU pilot, explicitly select `--device cpu --classic` in `pilot.py`. The optional `--classic` switch adds the original CPU-only scikit-learn estimators. The new experiments use PyTorch for all fitted models.
+
 ## Reproduce the build
 
 The full pipeline was tested on Python 3.14. For CPU-only Linux installations, install `torch==2.15.0` from `https://download.pytorch.org/whl/cpu` before installing the pinned requirements. The default paths expect two **private sibling directories** alongside the checkout. The four official FakeNewsNet CSVs go in `../FakeNewsNet/dataset`. The indexed 2021 and 2022 scrapes and screened supplemental tables go in `../FakeNewsNet-recovery`. See [recovery steps](recovery.md#reproducibility-and-local-files) if starting from the archives.
 
 ```sh
 python3 -m venv .venv
+# Install the appropriate PyTorch wheel as described above.
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest discover -s research
 .venv/bin/python research/build.py

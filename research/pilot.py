@@ -18,6 +18,7 @@ from torch import nn
 from build import outside_repo
 from neighborhoods import DAY
 from screen import PRIVATE
+from training import device_for, fit
 
 FOLDS = [('2017-11','2018-01','2018-04'), ('2018-02','2018-04','2018-07')]
 SEEDS = [41, 42, 43]
@@ -60,35 +61,19 @@ class Network(nn.Module):
     def forward(self, base, personal, edge, peer):
         if self.mode == 'tabular':
             return self.head(torch.cat([base, base.new_zeros(len(base), 8)], -1)).squeeze(-1)
-        msg = self.peers(peer[...,1:], peer[...,:1].bool()) if self.mode != 'one_hop' else (
-            edge.new_zeros(*edge.shape[:-1], 8))
-        history = self.articles(torch.cat([edge[...,1:],msg], -1), edge[...,:1].bool())
+        history = self.encode(edge, peer)
         early = self.accounts(torch.cat([personal,history], -1), torch.ones_like(personal[...,:1], dtype=torch.bool))
         return self.head(torch.cat([base,early], -1)).squeeze(-1)
 
+    def encode(self, edge, peer):
+        msg = self.peers(peer[...,1:], peer[...,:1].bool()) if self.mode != 'one_hop' else (
+            edge.new_zeros(*edge.shape[:-1], 8))
+        return self.articles(torch.cat([edge[...,1:],msg], -1), edge[...,:1].bool())
+
 
 def neural(mode, x, y, split, seed):
-    train, val, test = split
     torch.manual_seed(seed)
-    net = Network(mode, x[0].shape[1])
-    opt = torch.optim.AdamW(net.parameters(), lr=.006)
-    loss = nn.BCEWithLogitsLoss()
-    best = np.inf
-    for _ in range(12):
-        for batch in torch.as_tensor(train)[torch.randperm(len(train))].split(512):
-            opt.zero_grad()
-            z = net(*(a[batch] for a in x))
-            loss(z, y[batch]).backward()
-            opt.step()
-        with torch.no_grad():
-            score = loss(net(*(a[val] for a in x)), y[val]).item()
-            if score < best:
-                best = score
-                state = {k:v.clone() for k,v in net.state_dict().items()}
-    net.load_state_dict(state)
-    with torch.no_grad():
-        return torch.cat([net(*(a[ix] for a in x)).sigmoid()
-                          for ix in torch.as_tensor(test).split(512)]).numpy()
+    return fit(Network(mode, x[0].shape[1]), x, y, split, seed)
 
 
 def inputs(mode, arrays, graph, train):
@@ -104,14 +89,21 @@ def inputs(mode, arrays, graph, train):
             (base, arrays['personal']/[5,10], edge, peer)]
 
 
-def baselines(arrays, host, text, y, split):
-    train, _, test = split
-    pred = {'prior':np.full(len(test), y[train].mean())}
+def summaries(arrays):
     prefix = arrays['prefix']
     hist = arrays['personal']
     personal = np.column_stack([prefix, hist.reshape(len(hist),-1), hist.mean(1), hist.max(1),
                                 (hist[:,:,0]>0).sum(1)])
     graph = np.column_stack([personal, arrays['graph']])
+    return prefix, personal, graph
+
+
+def baselines(arrays, host, text, y, split, classic):
+    train, _, test = split
+    pred = {'prior':np.full(len(test), y[train].mean())}
+    prefix, personal, graph = summaries(arrays)
+    if not classic:
+        return pred, graph
     for name, features in [('timing',prefix), ('personal',personal), ('graph',graph)]:
         clf = HistGradientBoostingClassifier(max_iter=100, max_leaf_nodes=15, l2_regularization=1.,
                                               early_stopping=False, random_state=41)
@@ -143,23 +135,24 @@ def load(folder, target):
     return arrays, {key:v[keep] for key,v in meta.items()}
 
 
-def run(folder, target, out):
+def run(folder, target, out, device, classic):
     folder = outside_repo(folder)
     out = outside_repo(out)
     out.mkdir(parents=True, exist_ok=True)
     arrays, meta = load(folder,target)
     y = meta[target].astype('f')
+    labels = torch.as_tensor(y,device=device)
     for i, fold in enumerate(FOLDS):
         file = out/f'{folder.name}-{target}-{i}.npz'
         if file.exists():
             raise FileExistsError(file)
         split = partition(meta['cutoff'],fold)
         train, val, test = split
-        pred, graph = baselines(arrays, meta['host'], meta['headline'], y, split)
+        pred, graph = baselines(arrays, meta['host'], meta['headline'], y, split, classic)
         print(file.stem, list(map(len,split)), flush=True)
         for mode in ('tabular','one_hop','static','ordered','temporal'):
-            x = inputs(mode, arrays, graph, train)
-            pred[mode] = np.stack([neural(mode, x, torch.from_numpy(y), split, seed) for seed in SEEDS])
+            x = [a.to(device) for a in inputs(mode, arrays, graph, train)]
+            pred[mode] = np.stack([neural(mode, x, labels, split, seed) for seed in SEEDS])
             print(mode, flush=True)
         np.savez(file, truth=y[test], cutoff=meta['cutoff'][test],
                  unseen=~np.isin(meta['host'][test], meta['host'][train]), **pred)
@@ -172,7 +165,9 @@ if __name__ == '__main__':
     p.add_argument('--out', type=Path, default=PRIVATE/'pilot-v2')
     p.add_argument('--cohort', choices=['unique','lexical','removed'], required=True)
     p.add_argument('--target', choices=['label','expansion'], required=True)
+    p.add_argument('--device', choices=['cuda','cpu'], default='cuda')
+    p.add_argument('--classic',action='store_true',help='Also run historical CPU-only scikit-learn controls')
     args = p.parse_args()
     with threadpool_limits(limits=2):
         torch.set_num_threads(2)
-        run(args.screen/args.cohort, args.target, args.out)
+        run(args.screen/args.cohort, args.target, args.out, device_for(args.device), args.classic)

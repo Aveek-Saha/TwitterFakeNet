@@ -69,11 +69,16 @@
  </div>
  <section id="pilot" class="section">
   <h2>What can the first five sharers predict?</h2>
-  <p>GossipCop pilot · January–June 2018. Each model predicts a story’s dataset label or whether an outside account will share it within 24 hours. These tests use their own samples, independent of the source filter above.</p>
+  <p>GossipCop pilot · January–June 2018. At the fifth share, models predict the dataset label or whether a returning account with no prior stories in common with the first five will join within 24 hours. These tests use their own samples, independent of the source filter above.</p>
   <div class="row">
    <div class="segment" id="target" role="group" aria-label="Prediction target">
-    <button data-value="label" aria-pressed="true">Story label</button><button data-value="expansion" aria-pressed="false">Audience expansion</button>
+    <button data-value="label" aria-pressed="false">Story label</button><button data-value="expansion" aria-pressed="true">Audience expansion</button>
    </div>
+   <select id="experiment" aria-label="Comparison">
+    <option value="new">GNN experiments</option>
+    <option value="checks">Graph controls</option>
+    <option value="pilot">Original pilot</option>
+   </select>
    <select id="sample" aria-label="Pilot sample">
     <option value="unique">Deduplicated stories</option>
     <option value="lexical">Headline overlap required</option>
@@ -83,7 +88,8 @@
   <p id="sampleNote" class="note" aria-live="polite"></p>
   <div class="scroll"><table id="scores" aria-label="Model performance on later stories"></table></div>
   <p id="difference"></p>
-  <p class="note">Lower log loss indicates better probability estimates. Higher average precision indicates better ranking. Each sample has a different mix of stories. <a href="https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/pilot.md">Methods and limitations ↗</a></p>
+  <p class="note" id="interpretation"></p>
+  <p class="note">Lower log loss indicates better probability estimates. Higher average precision indicates better ranking. Each sample has a different mix of stories. <a id="methodsLink" href="https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/architectures.md">Methods and limitations ↗</a></p>
  </section>
  <footer><span>TwitterFakeNet · <a href="https://github.com/KaiDMML/FakeNewsNet">FakeNewsNet</a> · <a href="./licenses.txt">Licenses</a></span><span id="caption"></span><button id="download">Export summary ↓</button></footer>
 </main>

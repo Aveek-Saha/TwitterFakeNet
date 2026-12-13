@@ -4,6 +4,8 @@
 
 Use the [recovered graph](recovery.md) as the working dataset. Leave the remaining tweet IDs unresolved. The project has two prediction targets and one shared investigation of temporal GNNs. Start with independently trained models for each target. This lets us discover whether the same representation helps both. The counts below are exploratory. The [first trained models](pilot.md) cover the fifth-share verdict and 24-hour expansion tasks.
 
+The [second experiment](architectures.md) tests attention between pairs of early sharers and a three-state audience forecast.
+
 ## 1. Misinformation prediction
 
 **Can the early audience improve article-level predictions on later, unseen stories?** Estimate the probability of a fake label in FakeNewsNet. One user may appear on stories with either verdict. Keep the first observed matching tweet as the clock origin. The fifth distinct account defines prediction time. Group same-second events, excluding ambiguous fifth/sixth boundaries in the main analysis.

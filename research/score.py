@@ -77,6 +77,8 @@ def summarize(screen, out, cohort, target):
         print(k, scores(y,v), [round(float(losses(r['truth'],r[k] if r[k].ndim==1 else r[k].mean(0)).mean()),4) for r in runs],
               [round(float(losses(y,p).mean()),4) for p in all_rows[k]] if all_rows[k].ndim==2 else '')
     for key in ('personal','graph','tabular','static','ordered','one_hop'):
+        if key not in mean:
+            continue
         print('temporal minus',key, paired(losses(y,mean['temporal'])-losses(y,mean[key]),ts))
     for title, mask in [('no frequent',no_top),('new host',unseen)]:
         print(title,mask.sum(),int(y[mask].sum()), {k:scores(y[mask], v[mask])[:2] for k,v in mean.items()})
@@ -98,5 +100,7 @@ if __name__=='__main__':
         for target in ('label','expansion'):
             results.setdefault(cohort,{})[target] = summarize(args.screen,args.out,cohort,target)
     if args.publish:
+        if any('graph' not in result['metrics'] for group in results.values() for result in group.values()):
+            raise ValueError('The original pilot publication includes --classic CPU references')
         (ROOT/'web/pilot.js').write_text('// Aggregate holdout metrics from research/score.py\nexport default ' +
                                          json.dumps(results,allow_nan=False,indent=2)+';\n')

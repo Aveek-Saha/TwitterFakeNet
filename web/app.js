@@ -1,3 +1,4 @@
+import experiments from './experiments.js';
 import pilot from './pilot.js';
 import {init, use} from 'echarts/core';
 import {BarChart, GraphChart, PieChart} from 'echarts/charts';
@@ -203,22 +204,47 @@ const samples={
   lexical:'Only posts matching at least four words and 60% of the headline’s content words.',
   removed:'Histories and outcomes rebuilt without the ten busiest accounts before November 2017.'
 };
+const experimentNames={
+  temporal:'Temporal GNN',pairs:'Pair GNN',independent:'Pair GNN · separate horizons',
+  transition:'Pair GNN · transitions',pooled:'Pooled pairs',permuted:'Shuffled pairs',untimed:'Pairs without timing',
+  tabular_transition:'Tabular · transitions',temporal_transition:'Temporal GNN · transitions',
+  pooled_transition:'Pooled pairs · transitions',permuted_transition:'Shuffled pairs · transitions',
+  blank_transition:'Pair features removed · transitions'
+};
 function compareModels(){
   const sample=$('sample').value;
   const target=$('target').querySelector('[aria-pressed=true]').dataset.value;
-  const {n,positive,metrics,difference:[delta,lo,hi]}=pilot[sample][target];
+  const view=$('experiment').value;
+  const original=view==='pilot', checks=view==='checks', audience=target==='expansion';
+  const result=(original?pilot:experiments)[sample][target];
+  const {n,positive,metrics}=result;
+  const focus=original?'temporal':audience?'transition':'pairs';
+  const reference=original?'static':!checks?'temporal':audience?'permuted_transition':'permuted';
+  const [delta,lo,hi]=original?result.difference:result.comparisons[focus+'_'+reference];
+  const names=original?models:experimentNames;
+  const keys=original?Object.keys(names):checks?
+    (audience?['tabular_transition','temporal_transition','blank_transition','pooled_transition','permuted_transition','transition']:
+      ['pooled','untimed','permuted','pairs']):
+    (audience?['temporal','pairs','independent','transition']:['temporal','pooled','untimed','pairs']);
   $('sampleNote').textContent=fmt(positive)+' of '+fmt(n)+' test stories '+
     (target==='label'?'had a fake label. ':'reached an outside account. ')+samples[sample];
-  const scale=Math.max(...Object.values(metrics).map(m=>m[0]));
+  const scale=Math.max(...keys.map(k=>metrics[k][0]));
   $('scores').innerHTML='<thead><tr><th>Model</th><th>Log loss ↓</th><th><abbr title="Average precision">AP</abbr> ↑</th></tr></thead><tbody>'+
-    Object.entries(models).map(([key,name])=>{
+    keys.map(key=>{
+      const name=names[key];
       const [loss,ap]=metrics[key];
-      return `<tr><th scope="row">${name}</th><td><div class="bar"><div class="track"><span style="--w:${100*loss/scale}%;--c:${key==='temporal'?colors.fake:colors.real}"></span></div><b>${loss.toFixed(4)}</b></div></td><td>${ap.toFixed(4)}</td></tr>`;
+      return `<tr><th scope="row">${name}</th><td><div class="bar"><div class="track"><span style="--w:${100*loss/scale}%;--c:${key===focus?colors.fake:colors.real}"></span></div><b>${loss.toFixed(4)}</b></div></td><td>${ap.toFixed(4)}</td></tr>`;
     }).join('')+'</tbody>';
-  const interpretation=hi<0?'The temporal model had lower loss.':lo>0?'The static model had lower loss.':'The interval includes zero, so the comparison is inconclusive.';
-  $('difference').textContent='Temporal minus static log loss was '+delta.toFixed(5)+
-    ' (95% weekly bootstrap interval '+lo.toFixed(5)+' to '+hi.toFixed(5)+'). '+interpretation;
+  const meaning=hi<0?'The first model had lower loss.':lo>0?'The second model had lower loss.':'The interval includes zero. The comparison is inconclusive.';
+  $('difference').textContent=names[focus]+' minus '+names[reference]+' log loss was '+delta.toFixed(5)+
+    ' (95% weekly bootstrap interval '+lo.toFixed(5)+' to '+hi.toFixed(5)+'). '+meaning;
+  $('interpretation').textContent=original?'The original pilot used CPU training. The new experiments repeat the temporal baseline on the GPU.':
+    checks?'Shuffling assigns each account’s history of shared stories to another position in the group. Pooling keeps the relationships without their endpoints.':
+    audience?'The pair GNN models prior co-sharing among the first five. Its transition model tracks three states over 1, 6 and 24 hours — no returning accounts, linked accounts only, or at least one outside account.':
+    'The pair GNN adds timing, direction and frequency of prior co-sharing among the first five to the original temporal model.';
+  $('methodsLink').href='https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/'+(original?'pilot':'architectures')+'.md';
 }
+$('experiment').onchange=compareModels;
 $('sample').onchange=compareModels;
 for(const button of $('target').children)button.onclick=()=>{
   for(const item of $('target').children)item.setAttribute('aria-pressed',item===button);
