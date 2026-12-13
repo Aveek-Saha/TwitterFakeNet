@@ -1,0 +1,44 @@
+name: Dataset explorer
+on:
+  push:
+    branches: [research/gnn-sharing]
+    paths: ['web/**', 'package*.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/research/gnn-sharing'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: web
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Check public artifacts
+        run: |
+          node --check dist/summary.js
+          diff <(printf '%s\n' app.js geist-mono.woff2 geist.woff2 hero.js index.html licenses.txt style.css summary.js) <(ls -A dist | LC_ALL=C sort)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

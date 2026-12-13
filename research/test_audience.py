@@ -1,7 +1,5 @@
 """Synthetic checks for the audience expansion screen."""
-import csv
 import unittest
-from pathlib import Path
 from audience import DAY, audit, outcomes, rates
 
 EARLY = [(i, i) for i in range(5)]
@@ -35,15 +33,6 @@ class AudienceTest(unittest.TestCase):
         self.assertEqual(outcomes(EARLY + tail, past, 2*DAY, 24)['outside_in_five'], 1)
         c = outcomes(EARLY + tail + [(10, 13)], past, 2*DAY, 24)
         self.assertEqual((c['outside_present'], c['five_known']), (1, 0))
-
-    def test_published_counts_partition_same_cohort(self):
-        with Path(__file__).with_name('audience.csv').open() as stream:
-            for r in csv.DictReader(stream):
-                total = sum(int(r[k]) for k in ('boundary_tie', 'late_cutoff', 'too_little_history', 'eligible'))
-                partition = sum(int(r[k]) for k in ('no_arrivals', 'only_newcomers', 'linked_only', 'outside_present'))
-                self.assertEqual(total, int(r['reached_five']))
-                self.assertEqual(partition, int(r['eligible']))
-                self.assertLessEqual(int(r['outside_in_five']), int(r['outside_present']))
 
     def test_same_stories_for_fixed_volume(self):
         rows = [dict(label=l, five_known=n, outside_present=y, outside_in_five=z)

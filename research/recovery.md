@@ -1,6 +1,6 @@
 # Recovering the historical FakeNewsNet graph
 
-12 December 2026 · [Original study plan](README.md) · [Revised overlap table](recovered_overlap.csv)
+12 December 2026 · [Study plan](study.md) · [Data pipeline](README.md)
 
 **The most useful source is [Ahren09/FakeNewsNet](https://huggingface.co/datasets/Ahren09/FakeNewsNet/tree/main).** Its 1.97 GB ZIP contains per-story original tweets, retweets, replies, article records and associated files. It supplied 392,918 of 394,134 missing catalog identities. The two private scrapes plus this mirror now cover **1,947,810 of 1,949,026 distinct requested IDs (99.94%)**. This measures recovery of the published ID list. It says nothing about posts missed by the original collectors.
 
@@ -42,7 +42,7 @@ Among the 17,807 previously eligible stories, 2,151 now start earlier. **9,638 (
 | Stratified by returning user count | −8.94 | −6.31 | +2.13 | −5.47 |
 | Also stratified by month | −7.45 | −3.39 | +5.20 | +1.84 |
 
-See the [old](overlap_audit.csv) and [new](recovered_overlap.csv) tables and [weighting description](README.md#a-pilot-result-that-changes-the-question). The sign of the PolitiFact estimate changes with coverage and stratification. After adding activity and host, only eight GossipCop and zero PolitiFact observations have comparable cases. These exploratory results do not establish a behavioral difference. For modeling, use the expanded original graph and compare it to the two private scrapes, holding query stories and prefixes fixed in one experiment and rebuilding prefixes in another.
+Within each stratum, weight the two groups equally using the size of the smaller group. The sign of the PolitiFact estimate changes with coverage and stratification. After adding activity and host, only eight GossipCop and zero PolitiFact observations have comparable cases. These exploratory results do not establish a behavioral difference. For modeling, use the expanded original graph and compare it to the two private scrapes, holding query stories and prefixes fixed in one experiment and rebuilding prefixes in another.
 
 ## Remaining gaps and the X API
 
@@ -59,10 +59,9 @@ To reproduce in a fresh private sibling directory, use Python 3.11+ and 7-Zip 26
 
 ```bash
 R=../TwitterFakeNet/research
-python3 "$R/index_local.py" --archives /mnt/c/Users/aveek/Downloads --zip /tmp/fakenet-tools/usr/lib/7zip/7z
+python3 "$R/index_local.py" --archives "$ARCHIVES" --zip 7z
 python3 "$R/index_mirror.py" hf.zip
 python3 "$R/recovery.py"
-python3 "$R/recovered_overlap.py" > revised.csv
 python3 "$R/article_recovery.py" FakeNewsNet-*/code/fakenewsnet_dataset
 ```
 

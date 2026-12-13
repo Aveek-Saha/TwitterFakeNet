@@ -1,5 +1,4 @@
 """Synthetic checks for event dating, filtering, and archive parsing."""
-import csv
 import json
 import tempfile
 import unittest
@@ -44,13 +43,6 @@ class RecoveryTest(unittest.TestCase):
             self.assertEqual(Path('mirror.tsv').read_text().splitlines(), [
                 't\tabc\t100\t100\t7\t1234', 'r\tabc\t100\t111\t9\t1240',
                 'c\tabc\t100\t222\t10\t1360'])
-
-    def test_revised_coverage(self):
-        with Path(__file__).with_name('recovered_overlap.csv').open() as f:
-            counts = {r['source']: int(r['n_input']) for r in csv.DictReader(f)
-                      if r['strata'] == 'none' and r['sample'] == 'all'}
-        self.assertEqual(counts, {'gossipcop': 17690, 'politifact': 668})
-
 
 if __name__ == '__main__':
     unittest.main()

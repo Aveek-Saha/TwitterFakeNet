@@ -1,11 +1,6 @@
-"""Measure audience expansion after five distinct sharers. Only write aggregates."""
-import csv
-import sys
+"""Measure audience expansion after five distinct sharers. Keep story-level outcomes private."""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from pathlib import Path
-
-from recovered_overlap import recovered
 
 DAY = 86400
 FIELDS = ('reached_five', 'boundary_tie', 'late_cutoff', 'too_little_history',
@@ -50,7 +45,9 @@ def outcomes(shares, past, end, hours):
     return c
 
 
-def audit(labels, first, horizons=(1, 6, 24), comparisons=None):
+def audit(labels, first, horizons=(1, 6, 24), writer=None):
+    if writer:
+        writer.writerow(['article_id', 'start_ts', 'cutoff', 'hours', 'returning', 'activity', 'breadth', *FIELDS])
     events = sorted((ts, uid, s) for s, users in first.items() for uid, ts in users.items())
     ends = {}
     for ts, _, s in events:
@@ -70,15 +67,11 @@ def audit(labels, first, horizons=(1, 6, 24), comparisons=None):
         period = str(year) if year >= 2017 else 'through_2016'
         for hours in horizons:
             c = outcomes(shares, past, ends[src], hours)
-            if comparisons is not None and hours == 24 and c['eligible']:
+            if writer:
                 sizes = [len(past.get(u, ())) for _, u in shares[:5]]
-                comparisons.append(dict(source=src, label=label,
-                                        month=datetime.fromtimestamp(start, timezone.utc).strftime('%Y-%m'),
-                                        returning=sum(bool(x) for x in sizes),
-                                        activity=sum(sizes).bit_length(),
-                                        breadth=len(set().union(*(past.get(u, ()) for _, u in shares[:5]))).bit_length(),
-                                        outside_present=c['outside_present'], five_known=c['five_known'],
-                                        outside_in_five=c['outside_in_five']))
+                breadth = len(set().union(*(past.get(u, ()) for _, u in shares[:5])))
+                writer.writerow([s, start, shares[4][0], hours, sum(bool(x) for x in sizes),
+                                 sum(sizes), breadth, *(c[k] for k in FIELDS)])
             for group in [(src, label, period), (src, label, 'all'), (src, 'all', 'all'),
                           ('all', 'all', 'all')]:
                 totals[hours, *group].update(c)
@@ -101,30 +94,3 @@ def rates(records, target, strata):
     means = [sum(w * sum(g[k]) / len(g[k]) for g, w in zip(shared, weights)) / sum(weights)
              for k in ('fake', 'real')]
     return len(shared), n, sum(weights), *(round(100 * m, 2) for m in means)
-
-
-def report(labels, first):
-    comparisons = []
-    totals, ends = audit(labels, first, comparisons=comparisons)
-    with open('audience_rates.csv', 'w') as f:
-        rates_out = csv.writer(f, lineterminator='\n')
-        rates_out.writerow(['source', 'target', 'strata', 'shared_strata', 'stories', 'sum_min_cell',
-                            'fake_pct', 'real_pct'])
-        for source in sorted(ends):
-            sample = [r for r in comparisons if r['source'] == source]
-            for target in ('outside_present', 'outside_if_five', 'outside_in_five'):
-                for attrs in [(), ('returning',), ('returning', 'month'),
-                              ('returning', 'month', 'activity'), ('returning', 'month', 'breadth')]:
-                    rates_out.writerow([source, target, '+'.join(attrs) or 'none',
-                                        *rates(sample, target, attrs)])
-    for src, end in sorted(ends.items()):
-        print(src, 'last observed event', datetime.fromtimestamp(end, timezone.utc), file=sys.stderr)
-    writer = csv.writer(sys.stdout, lineterminator='\n')
-    writer.writerow(['hours', 'source', 'label', 'cutoff_period', *FIELDS])
-    for key, counts in sorted(totals.items()):
-        writer.writerow([*key, *(counts[field] for field in FIELDS)])
-
-
-if __name__ == '__main__':
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else '../FakeNewsNet/dataset')
-    report(*recovered(folder)[:2])

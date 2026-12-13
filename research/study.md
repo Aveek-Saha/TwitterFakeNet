@@ -23,7 +23,7 @@ Use the same user–article event stream for both tasks. Freeze history immediat
 | Block other-user messages at inference, then retrain without them | What a fitted model uses and whether that information improves held-out predictions |
 | Compare short histories with full history under equal event budgets | Whether longer memory helps either task |
 
-Begin with a depth-limited temporal attention model, then compare a recurrent Temporal Graph Network if earlier histories add information. See the [path example](temporal_questions.md#a-concrete-path) and [method review](literature.md). Use the same information, tuning budget and evaluation stories across paired variants. Measure the change in held-out loss separately for each outcome. If temporal messages help expansion alone, that is a substantive result about what the network encodes.
+Begin with a depth-limited temporal attention model, then compare a recurrent Temporal Graph Network if earlier histories add information. See the [path example](README.md#time-respecting-paths) and [method review](literature.md). Use the same information, tuning budget and evaluation stories across paired variants. Measure the change in held-out loss separately for each outcome. If temporal messages help expansion alone, that is a substantive result about what the network encodes.
 
 ## 3. Computational social science of audience expansion
 
@@ -52,7 +52,7 @@ The [screen](audience.py) uses original tweets only and pools both sources for f
 | 6 hours | 1,003 | 165 | 13,410 | 2,262 | 13.4% |
 | 24 hours | 663 | 152 | 12,813 | 3,212 | 19.1% |
 
-¹ These stories may also have newcomers. Each row partitions the same stories. A common 24-hour cutoff against the last observed event per source limits end-of-archive censoring. Individual story capture can still end earlier. See [counts by source, label and year](audience.csv). The last three columns in the CSV count account–story pairs, so an account can contribute to multiple stories.
+¹ These stories may also have newcomers. Each row partitions the same stories. A common 24-hour cutoff against the last observed event per source limits end-of-archive censoring. Individual story capture can still end earlier. The [explorer](https://aveek-saha.github.io/TwitterFakeNet/#audience) distinguishes the two sources.
 
 ### What changes when we hold the number of arrivals fixed?
 
@@ -63,7 +63,7 @@ In GossipCop, the unadjusted 24-hour rates are 35.46% for fake-labeled stories a
 | Among the next five returning accounts | 31.81% | 21.00% |
 | Among all returning accounts in 24 hours | 58.65% | 69.18% |
 
-Compare within first-observation month, number of returning early users and total personal activity of those five accounts, binned as 0, 1, 2–3, 4–7 and so on. Average each label's within-cell percentages using the smaller label count as the common weight. Only 202 strata contain both labels. Their weights sum to 463. Substituting the number of distinct earlier articles for summed activity gives the same ordering. See [all comparisons](audience_rates.csv). The targets `outside_if_five` and `outside_in_five` correspond to the second and first rows respectively.
+Compare within first-observation month, number of returning early users and total personal activity of those five accounts, binned as 0, 1, 2–3, 4–7 and so on. Average each label's within-cell percentages using the smaller label count as the common weight. Only 202 strata contain both labels. Their weights sum to 463. Substituting the number of distinct earlier articles for summed activity gives the same ordering. See the [comparison script](compare.py). The targets `outside_if_five` and `outside_in_five` correspond to the second and first rows respectively.
 
 **Hypothesis to test.** The first few returning sharers may mix across prior audiences differently from the larger audience accumulated over a day. More arrivals give more opportunities to observe an outside account. Plot first outside arrival both by rank and by elapsed time, alongside the distribution of total arrivals. Estimate a discrete-time probability of first outside arrival conditional on the preceding arrivals. Check the effects of topic, publisher, high-activity accounts and the number of early users with prior history. Selection on future growth and sparse comparison groups can change the result. The PolitiFact equivalent has only 15 comparable stories. Treat the contrast as exploratory and source-specific.
 
@@ -71,8 +71,4 @@ Compare within first-observation month, number of returning early users and tota
 
 Validate tweet–article relevance, group repeated claims and canonical URLs, then recompute the screen. Use rolling chronological splits with training outcomes fully observed before validation and test queries. Fit text transforms, communities and learned features on eligible history alone. Keep verdicts out of graph updates. Allow subsequent observed interactions to enter history in timestamp order. Exclude the 2022 follow and profile snapshot. Check uncertainty by claim family and calendar block across seeds. The archive has already been inspected, so these analyses remain exploratory.
 
-Run from the private sibling recovery directory after the [recovery steps](recovery.md#reproducibility-and-local-files). This produces two aggregate CSV files.
-
-```bash
-python3 ../TwitterFakeNet/research/audience.py > audience.csv
-```
+Follow the [build instructions](README.md) for the private Parquet files and aggregate comparisons.

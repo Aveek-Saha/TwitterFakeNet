@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwitterFakeNet · Dataset explorer</title>
+<meta name="description" content="Explore news sharing, activity and audience expansion in the recovered FakeNewsNet graph.">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./summary.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="#overview"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path d="M8 11 30 7 19 28Z M19 28 34 31" stroke="currentColor" stroke-width="3" fill="none"/><g fill="currentColor"><circle cx="8" cy="11" r="6"/><circle cx="19" cy="28" r="8"/><circle cx="34" cy="31" r="4"/></g><circle cx="30" cy="7" r="5.5" fill="currentColor"/></svg>TwitterFakeNet</a>
+  <nav><a href="#overview" aria-current="location">Overview</a><a href="#network">Network</a><a href="#activity">Activity</a><a href="#audience">Audience</a></nav>
+  <div class="end"><a class="git" href="https://github.com/Aveek-Saha/TwitterFakeNet/tree/research/gnn-sharing" aria-label="GitHub repository"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.4-1.4-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.3 1.2a11.8 11.8 0 0 1 6 0C17.6 4.8 18.6 5 18.6 5c.7 1.6.3 2.8.1 3.1.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
+ </div>
+</header>
+<main class="wrap" id="overview">
+ <section id="hero">
+  <div class="ascii-scene" aria-hidden="true"></div>
+  <div class="copy">
+   <h1>Dataset<br>explorer.</h1>
+   <p>News sharing on Twitter across the FakeNewsNet archive, 2007–2022.</p>
+   <div class="actions"><a class="button" href="#explore">Explore ↓</a><button id="about" class="button secondary">Methodology</button></div>
+  </div>
+  <button id="motion" class="square" type="button" data-animation-toggle hidden aria-label="Pause animation">
+   <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/><path class="play" d="M5 2l12 8-12 8z"/>
+   </svg>
+  </button>
+ </section>
+ <div class="row source" id="explore">
+  <h2>The archive</h2>
+  <div class="segment" role="group" aria-label="Dataset" id="sources"><button data-value="all" aria-pressed="true">All sources</button><button data-value="gossipcop">GossipCop</button><button data-value="politifact">PolitiFact</button></div>
+ </div>
+ <noscript>Enable JavaScript to use this interactive explorer.</noscript>
+ <div id="stats" aria-live="polite" class="section"></div>
+ <div class="grid">
+  <section class="section" id="network" tabindex="-1">
+   <div class="row"><h2>Sharing network</h2><button class="square" id="expand" aria-label="Expand network" title="Expand network"><span data-icon="expand"></span></button></div>
+   <p>Each node groups stories by website and verdict. Select one to see its audience.</p>
+   <div id="plot">
+    <div id="map" role="img" aria-label="Shared audiences by website and story label"></div>
+    <div class="zoom"><button aria-label="Zoom in" id="plus">+</button><button aria-label="Zoom out" id="minus">−</button><button aria-label="Reset view" id="reset"><span data-icon="reset"></span></button></div>
+
+   </div>
+   <div class="key"><span class="dot real">Real</span><span class="dot fake">Fake</span><span class="linkmark">Shared accounts</span><small id="size">Larger nodes have more stories</small></div>
+   <div class="inspect"><select id="picker" aria-label="Inspect story group"></select><span id="node" aria-live="polite"></span></div>
+  </section>
+  <section class="section" id="labels">
+   <h2>Story labels</h2><p>Share of stories by dataset verdict.</p>
+   <div class="ringbox"><div role="img" id="ring"></div><div><strong id="grand"></strong><span>Stories</span></div></div>
+   <div id="split"></div>
+  </section>
+ </div>
+ <section class="section" id="activity">
+  <div class="row"><h2>Activity over time</h2><div class="segment small" role="group" aria-label="Time interval" id="period"><button data-value="year" aria-pressed="true">Yearly</button><button data-value="month">2017–18 monthly</button></div></div>
+  <p>Original posts end in December 2018. Retweets continue through April 2022.</p>
+  <div id="kinds" class="key"></div>
+  <div id="series" role="img" aria-label="Events by type over time"></div>
+  <details><summary>View event counts</summary><div class="scroll"><table id="eventTable"></table></div></details>
+ </section>
+ <div class="grid lower">
+  <section class="section" id="audience">
+   <div class="row"><h2>Audience expansion</h2><div class="segment small" role="group" aria-label="Hours after fifth share" id="hours"><button data-value="1">1h</button><button data-value="6">6h</button><button data-value="24" aria-pressed="true">24h</button></div></div>
+   <p>What happened after the fifth distinct account shared a story?</p>
+   <div id="expansion"></div>
+   <p class="note">An outside account has prior activity but no recorded story in common with the first five. A newcomer has no earlier history in this archive. ¹ All returning arrivals are linked. Newcomers may also join.</p>
+  </section>
+  <section class="section" id="repeat">
+   <h2>Repeat sharing</h2><p>Distinct stories per original sharer.</p>
+   <div id="degree"></div>
+   <p class="note" id="once"></p>
+  </section>
+ </div>
+ <footer><span>TwitterFakeNet · <a href="https://github.com/KaiDMML/FakeNewsNet">FakeNewsNet</a> · <a href="./licenses.txt">Licenses</a></span><span id="caption"></span><button id="download">Export summary ↓</button></footer>
+</main>
+</div>
+<dialog id="methods">
+ <div class="row"><h2>Methodology</h2><form method="dialog"><button aria-label="Close" class="square">×</button></form></div>
+ <h3>What is counted?</h3><p>GossipCop and PolitiFact provide article labels. A story is a catalog ID with at least one unambiguously linked original post. Accounts are unique across posts, retweets and replies in the selected source. The same account can appear in both sources. Posts include discussion and corrections. Sharing does not establish endorsement.</p>
+ <h3>Reading the network</h3><p>Each node groups stories by URL host and verdict. The same host can appear twice. We show up to 105 groups with at least five stories, ranked by story count. For each group we keep its five closest neighbors by the fraction of shared original sharers among their combined audiences, requiring at least five shared accounts. A line means overlap, not direct influence. Positions are illustrative.</p>
+ <h3>Timing and audiences</h3><p>Time is UTC. Timeline bars count observed events. The first and last years are partial. Replies are associated with threads. Only original posts count toward audience expansion and repeat sharing.</p>
+ <p>We freeze account histories just before each story first appears, using both sources. The expansion cohort requires five distinct accounts, at least two with history, no tie across the fifth and sixth, and 24 hours before the last original share in the source. Categories are mutually exclusive. Comparisons are descriptive and sensitive to collection coverage.</p>
+ <h3>Sources and privacy</h3><p>Historical scrapes were supplemented with Ahren09 and DECOR records. The site contains aggregate statistics only. No account identifiers, individual posts or article links are published.</p>
+ <a href="https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/study.md">Read the research plan ↗</a>
+</dialog>
+</body>
+</html>
