@@ -221,3 +221,6 @@ dialog h3{margin-top:24px}
   #pilot #experiment,#pilot #sample{width:100%}
   #pilot .row{justify-content:start}
 }
+#testPeriod[hidden]{display:none}
+#testPeriod{margin:0 0 12px}
+#scores tbody tr:last-child{background:var(--surface)}

@@ -1,3 +1,4 @@
+import historyScores from './history.js';
 import experiments from './experiments.js';
 import pilot from './pilot.js';
 import {init, use} from 'echarts/core';
@@ -211,13 +212,50 @@ const experimentNames={
   pooled_transition:'Pooled pairs · transitions',permuted_transition:'Shuffled pairs · transitions',
   blank_transition:'Pair features removed · transitions'
 };
+const historyNames={
+  summary:'Pooled events',separate:'Per-account pooling',hypergraph:'Hypergraph',
+  recurrent:'Recurrent memory',hybrid:'Recurrent hypergraph',selected:'Validation choice',
+  empty:'Event features removed',short:'Six events per account',at_event:'No later audience data',
+  shuffle:'Shuffled event order'
+};
+function scoreTable(keys,names,metrics,focus){
+  const scale=Math.max(...keys.map(k=>metrics[k][0]));
+  $('scores').innerHTML='<thead><tr><th>Model</th><th>Log loss ↓</th><th><abbr title="Average precision">AP</abbr> ↑</th></tr></thead><tbody>'+
+    keys.map(key=>{
+      const [loss,ap]=metrics[key];
+      return `<tr><th scope="row">${names[key]}</th><td><div class="bar"><div class="track"><span style="--w:${100*loss/scale}%;--c:${key===focus?colors.fake:colors.real}"></span></div><b>${loss.toFixed(4)}</b></div></td><td>${ap.toFixed(4)}</td></tr>`;
+    }).join('')+'</tbody>';
+}
+function historyComparison(result,audience,control,july){
+  const names={...historyNames,reference:audience?'Pooled pairs · transitions':'Temporal GNN'};
+  const keys=control?['empty','short','at_event','shuffle','selected']:
+    ['reference','summary','separate','hypergraph','recurrent','hybrid','selected'];
+  scoreTable(keys,names,result.metrics,'selected');
+  const [d,lo,hi]=result.comparisons[control?'selected_at_event':'selected_reference'];
+  const versus=control?'the version without later audience data':'the earlier '+names.reference;
+  const detail=july?'July has too few weeks for a reliable interval.':
+    '95% weekly bootstrap interval '+lo.toFixed(5)+' to '+hi.toFixed(5)+'.';
+  $('difference').textContent='Validation choice minus '+versus+' in log loss was '+d.toFixed(5)+'. '+detail;
+  const periods=july?['July']:['January–March','April–June'];
+  const choices=result.choices.map((k,i)=>names[k]+' ('+periods[i]+')').join(' and ');
+  $('interpretation').textContent='Earlier validation data selected '+choices+'. '+
+    (control?'Each check retrains that choice. Later audience data describes growth on past stories before the new story appeared.':
+    'Each account contributes up to 12 past stories. The hypergraph links accounts through shared stories. Recurrent memory processes those events in order.');
+  $('methodsLink').href='https://github.com/Aveek-Saha/TwitterFakeNet/blob/research/gnn-sharing/research/history.md';
+}
 function compareModels(){
   const sample=$('sample').value;
   const target=$('target').querySelector('[aria-pressed=true]').dataset.value;
   const view=$('experiment').value;
+  const memory=view==='histories'||view==='ablation';
   const original=view==='pilot', checks=view==='checks', audience=target==='expansion';
-  const result=(original?pilot:experiments)[sample][target];
+  const period=$('testPeriod').querySelector('[aria-pressed=true]').dataset.value;
+  $('testPeriod').hidden=!memory;
+  const result=memory?historyScores[sample][target][period]:(original?pilot:experiments)[sample][target];
   const {n,positive,metrics}=result;
+  $('sampleNote').textContent=(memory?'':'January–June 2018 · ')+fmt(positive)+' of '+fmt(n)+' test stories '+
+    (audience?'reached an outside account. ':'had a fake label. ')+samples[sample];
+  if(memory)return historyComparison(result,audience,view==='ablation',period==='july');
   const focus=original?'temporal':audience?'transition':'pairs';
   const reference=original?'static':!checks?'temporal':audience?'permuted_transition':'permuted';
   const [delta,lo,hi]=original?result.difference:result.comparisons[focus+'_'+reference];
@@ -226,15 +264,7 @@ function compareModels(){
     (audience?['tabular_transition','temporal_transition','blank_transition','pooled_transition','permuted_transition','transition']:
       ['pooled','untimed','permuted','pairs']):
     (audience?['temporal','pairs','independent','transition']:['temporal','pooled','untimed','pairs']);
-  $('sampleNote').textContent=fmt(positive)+' of '+fmt(n)+' test stories '+
-    (target==='label'?'had a fake label. ':'reached an outside account. ')+samples[sample];
-  const scale=Math.max(...keys.map(k=>metrics[k][0]));
-  $('scores').innerHTML='<thead><tr><th>Model</th><th>Log loss ↓</th><th><abbr title="Average precision">AP</abbr> ↑</th></tr></thead><tbody>'+
-    keys.map(key=>{
-      const name=names[key];
-      const [loss,ap]=metrics[key];
-      return `<tr><th scope="row">${name}</th><td><div class="bar"><div class="track"><span style="--w:${100*loss/scale}%;--c:${key===focus?colors.fake:colors.real}"></span></div><b>${loss.toFixed(4)}</b></div></td><td>${ap.toFixed(4)}</td></tr>`;
-    }).join('')+'</tbody>';
+  scoreTable(keys,names,metrics,focus);
   const meaning=hi<0?'The first model had lower loss.':lo>0?'The second model had lower loss.':'The interval includes zero. The comparison is inconclusive.';
   $('difference').textContent=names[focus]+' minus '+names[reference]+' log loss was '+delta.toFixed(5)+
     ' (95% weekly bootstrap interval '+lo.toFixed(5)+' to '+hi.toFixed(5)+'). '+meaning;
@@ -246,8 +276,8 @@ function compareModels(){
 }
 $('experiment').onchange=compareModels;
 $('sample').onchange=compareModels;
-for(const button of $('target').children)button.onclick=()=>{
-  for(const item of $('target').children)item.setAttribute('aria-pressed',item===button);
+for(const segment of [$('target'),$('testPeriod')])for(const button of segment.children)button.onclick=()=>{
+  for(const item of segment.children)item.setAttribute('aria-pressed',item===button);
   compareModels();
 };
 compareModels();

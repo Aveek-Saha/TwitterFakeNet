@@ -4,7 +4,7 @@
 
 Use the [recovered graph](recovery.md) as the working dataset. Leave the remaining tweet IDs unresolved. The project has two prediction targets and one shared investigation of temporal GNNs. Start with independently trained models for each target. This lets us discover whether the same representation helps both. The counts below are exploratory. The [first trained models](pilot.md) cover the fifth-share verdict and 24-hour expansion tasks.
 
-The [second experiment](architectures.md) tests attention between pairs of early sharers and a three-state audience forecast.
+The [second experiment](architectures.md) tests attention between pairs of early sharers and a three-state audience forecast. The [third experiment](history.md) compares recurrent and hypergraph models with pooled histories and adds July 2018 as a later test period.
 
 ## 1. Misinformation prediction
 

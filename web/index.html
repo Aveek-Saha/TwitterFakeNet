@@ -69,13 +69,15 @@
  </div>
  <section id="pilot" class="section">
   <h2>What can the first five sharers predict?</h2>
-  <p>GossipCop pilot · January–June 2018. At the fifth share, models predict the dataset label or whether a returning account with no prior stories in common with the first five will join within 24 hours. These tests use their own samples, independent of the source filter above.</p>
+  <p>At the fifth distinct sharer, models predict the GossipCop label or whether a returning account with no prior stories in common with the first five will join within 24 hours. These samples are independent of the source filter above.</p>
   <div class="row">
    <div class="segment" id="target" role="group" aria-label="Prediction target">
-    <button data-value="label" aria-pressed="false">Story label</button><button data-value="expansion" aria-pressed="true">Audience expansion</button>
+    <button data-value="label" aria-pressed="true">Story label</button><button data-value="expansion" aria-pressed="false">Audience expansion</button>
    </div>
    <select id="experiment" aria-label="Comparison">
-    <option value="new">GNN experiments</option>
+    <option value="histories">Sharing histories</option>
+    <option value="ablation">History controls</option>
+    <option value="new">Pair GNNs</option>
     <option value="checks">Graph controls</option>
     <option value="pilot">Original pilot</option>
    </select>
@@ -84,6 +86,10 @@
     <option value="lexical">Headline overlap required</option>
     <option value="removed">Top 10 accounts removed</option>
    </select>
+  </div>
+  <div id="testPeriod" class="segment small" role="group" aria-label="Test period">
+   <button data-value="pilot" aria-pressed="true">Jan–Jun 2018</button>
+   <button data-value="july" aria-pressed="false">Jul 2018</button>
   </div>
   <p id="sampleNote" class="note" aria-live="polite"></p>
   <div class="scroll"><table id="scores" aria-label="Model performance on later stories"></table></div>
